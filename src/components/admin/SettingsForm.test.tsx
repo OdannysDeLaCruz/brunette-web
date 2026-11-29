@@ -18,6 +18,7 @@ const initial: StoreSettingsInput = {
   politica_datos: '',
   envio_gratis_modo: 'off',
   envio_gratis_desde: null,
+  tope_descuento_vendedor: 20,
   familias: ['Negro', 'Rubio'],
 }
 
@@ -60,4 +61,16 @@ describe('SettingsForm', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes' })))
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ whatsapp: '3105551234', envio_gratis_modo: 'threshold', envio_gratis_desde: 150000 }))
   })
+
+  it('the seller discount cap must be between 0 and 90', async () => {
+    const { save } = setup()
+    fireEvent.change(screen.getByLabelText('Tope de descuento para vendedoras (%)'), { target: { value: '95' } })
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes' })))
+    expect(screen.getByText('El tope debe estar entre 0 y 90%.')).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByLabelText('Tope de descuento para vendedoras (%)'), { target: { value: '15' } })
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Guardar ajustes' })))
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ tope_descuento_vendedor: 15 }))
+  })
 })
+

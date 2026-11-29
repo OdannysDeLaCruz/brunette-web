@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:db": "supabase db reset >/dev/null 2>&1 && vitest run -c vitest.integration.config.mts",
     "test:e2e": "playwright test",
-    "admin:create": "tsx scripts/create-admin.mts"
+    "admin:create": "tsx scripts/create-admin.mts",
+    "dev:users": "tsx scripts/dev-users.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

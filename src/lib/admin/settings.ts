@@ -16,6 +16,8 @@ export type StoreSettingsInput = {
   politica_datos: string
   envio_gratis_modo: FreeDeliveryMode
   envio_gratis_desde: number | null
+  /** % máximo de descuento que puede dar una vendedora en el POS (0–90) */
+  tope_descuento_vendedor: number
   familias: string[]
 }
 
@@ -28,6 +30,8 @@ export function validateSettings(d: StoreSettingsInput): { ok: true; data: Store
   if (d.envio_gratis_modo === 'threshold' && !(d.envio_gratis_desde && d.envio_gratis_desde > 0)) {
     errors.envio_gratis_desde = 'Escribe desde qué monto el domicilio es gratis.'
   }
+  const tope = d.tope_descuento_vendedor
+  if (!Number.isInteger(tope) || tope < 0 || tope > 90) errors.tope_descuento_vendedor = 'El tope debe estar entre 0 y 90%.'
   for (const k of ['maps_url', 'instagram', 'facebook', 'tiktok'] as const) {
     if (d[k].trim() && !/^https?:\/\//.test(d[k].trim())) errors[k] = 'Debe ser un enlace que empiece por https://'
   }

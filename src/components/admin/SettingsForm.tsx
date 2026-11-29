@@ -100,6 +100,19 @@ export function SettingsForm({ initial, save }: { initial: StoreSettingsInput; s
         )}
       </Card>
 
+      <Card title="Ventas en el local (POS)">
+        <Field label="Tope de descuento para vendedoras (%)" error={errors.tope_descuento_vendedor} hint="Las vendedoras no pueden rebajar más que esto sobre el precio de lista. La administradora no tiene tope.">
+          <Input
+            type="number"
+            min={0}
+            aria-label="Tope de descuento para vendedoras (%)"
+            value={Number.isNaN(d.tope_descuento_vendedor) ? '' : d.tope_descuento_vendedor}
+            onChange={(e) => set({ tope_descuento_vendedor: e.target.value === '' ? NaN : Number(e.target.value) })}
+            className="max-w-32"
+          />
+        </Field>
+      </Card>
+
       <Card title="Textos">
         <div className="space-y-4">
           <Field label="Mensaje de “¿Eres peinadora o quieres vender por mayor?”" hint="Se envía por WhatsApp al tocar el botón">
