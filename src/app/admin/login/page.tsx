@@ -22,14 +22,14 @@ export default function LoginPage() {
       setLoading(false)
       return
     }
-    const { data: isAdmin } = await supabase.rpc('is_admin')
-    if (!isAdmin) {
+    const { data: rol } = await supabase.rpc('staff_role')
+    if (!rol) {
       await supabase.auth.signOut()
-      setError('Esta cuenta no tiene acceso al admin.')
+      setError('Esta cuenta no tiene acceso.')
       setLoading(false)
       return
     }
-    router.replace('/admin')
+    router.replace(rol === 'admin' ? '/admin' : '/pos')
     router.refresh()
   }
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
     <main className="grid min-h-dvh place-items-center bg-white px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl border border-black/10 p-6 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold">Admin de la tienda</h1>
+          <h1 className="text-xl font-bold">Ingresar</h1>
           <p className="text-sm text-black/60">Ingresa con tu correo y contraseña.</p>
         </div>
         <label className="block text-sm font-medium">

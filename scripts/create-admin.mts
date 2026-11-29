@@ -41,6 +41,6 @@ if (user) {
   if (error) throw error
   user = data.user
 }
-const { error } = await supabase.from('admins').upsert({ user_id: user!.id })
+const { error } = await supabase.from('staff').upsert({ user_id: user!.id, nombre: email, rol: 'admin', activo: true })
 if (error) throw error
 console.log(`✓ ${email} ahora es administrador.`)

@@ -13,6 +13,7 @@ const nav = [
   ['/admin/categorias', 'Categorías'],
   ['/admin/importar', 'Importar CSV'],
   ['/admin/banners', 'Banners'],
+  ['/admin/equipo', 'Equipo'],
   ['/admin/ajustes', 'Ajustes'],
 ] as const
 
@@ -36,6 +37,9 @@ export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
               </Link>
             ))}
           </nav>
+          <Link href="/pos" className="hidden shrink-0 rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-semibold text-white sm:block">
+            Abrir POS
+          </Link>
           <Link href="/" target="_blank" className="hidden text-sm text-neutral-500 sm:block">
             Ver tienda ↗
           </Link>

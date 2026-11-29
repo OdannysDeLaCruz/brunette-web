@@ -20,19 +20,25 @@ const opts = { auth: { persistSession: false, autoRefreshToken: false } }
 export const anon = () => createClient(url, anonKey, opts)
 export const service = () => createClient(url, serviceKey, opts)
 
-/** Crea un usuario admin y devuelve un cliente autenticado como él. */
-export async function adminClient(): Promise<SupabaseClient> {
+async function staffClient(rol: 'admin' | 'vendedor'): Promise<SupabaseClient & { userId: string }> {
   const s = service()
-  const email = `admin-${randomUUID()}@test.local`
+  const email = `${rol}-${randomUUID()}@test.local`
   const password = 'test-password-123'
   const { data, error } = await s.auth.admin.createUser({ email, password, email_confirm: true })
   if (error) throw error
-  await s.from('admins').insert({ user_id: data.user.id })
+  const { error: e1 } = await s.from('staff').insert({ user_id: data.user.id, nombre: rol === 'admin' ? 'Admin Test' : 'Vendedora Test', rol })
+  if (e1) throw e1
   const c = createClient(url, anonKey, opts)
   const { error: e2 } = await c.auth.signInWithPassword({ email, password })
   if (e2) throw e2
-  return c
+  return Object.assign(c, { userId: data.user.id })
 }
+
+/** Crea un usuario admin y devuelve un cliente autenticado como él. */
+export const adminClient = () => staffClient('admin')
+
+/** Crea una vendedora y devuelve un cliente autenticado como ella. */
+export const sellerClient = () => staffClient('vendedor')
 
 /** Crea un producto con una variante para pruebas aisladas. */
 export async function makeProduct(opts: { stock: number; dias_entrega?: number | null; activo?: boolean; precio?: number }) {

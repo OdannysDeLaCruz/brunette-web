@@ -23,21 +23,7 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "admins": {
-                  Row: {
-                    "user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "user_id": string
-                  }
-                  Update: {
-                    "user_id"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"banners": {
+            "banners": {
                   Row: {
                     "activo": boolean,"desde": string | null,"enlace": string | null,"hasta": string | null,"id": string,"imagen_url": string | null,"orden": number,"sticker": string | null,"subtitulo": string,"titulo": string
                   }
@@ -191,6 +177,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"staff": {
+                  Row: {
+                    "activo": boolean,"created_at": string,"nombre": string,"rol": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"created_at"?: string,"nombre": string,"rol": string,"user_id": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"created_at"?: string,"nombre"?: string,"rol"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"store_settings": {
                   Row: {
                     "direccion": string,"envio_gratis_desde": number | null,"envio_gratis_modo": Database["public"]['Enums']["free_delivery_mode"],"facebook": string,"horario": string,"id": number,"instagram": string,"maps_url": string,"msg_mayoristas": string,"nit": string,"nombre_tienda": string,"politica_datos": string,"razon_social": string,"tiktok": string,"whatsapp": string
@@ -217,6 +217,9 @@ isOneToOne: false
             }[]
                            },
 "is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "search_products":
@@ -248,6 +251,9 @@ isOneToOne: false
       } },
 "set_order_status":
 { Args: { "p_force"?: boolean,"p_order": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Json
+                           },
+"staff_role":
+{ Args: Record<PropertyKey, never>; Returns: string
                            }
           }
           Enums: {
