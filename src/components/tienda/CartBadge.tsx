@@ -1,0 +1,22 @@
+'use client'
+
+import Link from 'next/link'
+import { BagIcon } from '@/components/ui/icons'
+import { cartCount, useCart } from '@/lib/cart/store'
+import { useHydrated } from '@/lib/use-hydrated'
+
+export function CartBadge() {
+  const hydrated = useHydrated()
+  const count = useCart((s) => cartCount(s.lines))
+  const n = hydrated ? count : 0
+  return (
+    <Link
+      href="/carrito"
+      aria-label={`Carrito, ${n} ${n === 1 ? 'producto' : 'productos'}`}
+      className="flex h-10 items-center gap-1.5 rounded-pop bg-tinta px-3 font-display text-sm font-extrabold text-amarillo"
+    >
+      <BagIcon width={18} height={18} />
+      <span>{n}</span>
+    </Link>
+  )
+}
