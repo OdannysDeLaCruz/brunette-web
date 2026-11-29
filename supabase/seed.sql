@@ -75,3 +75,26 @@ join public.products p on p.slug = v.slug;
 insert into public.banners (titulo, subtitulo, sticker, enlace, orden) values
   ('Ombrés que hablan solos', 'Hasta 20% en colores seleccionados', '★ HASTA -20%', '/categoria/trenzas?descuento=1', 1),
   ('Tu base, tu tono', 'Nuevos tonos para pieles morenas', '¡Nuevo!', '/categoria/maquillaje', 2);
+
+-- Precios especiales del local (POS)
+update public.products set precio_peinadora = 15000, precio_mayorista = 13500 where slug = 'cabello-jumbo-premium';
+update public.products set precio_peinadora = 20000, precio_mayorista = 18500 where slug = 'ombre-miel-1b-27';
+update public.products set precio_peinadora = 70, precio_mayorista = 62 where slug = 'pelo-pesado';
+
+-- Costos promedio de ejemplo (por unidad; Pelo Pesado por gramo). Algunas variantes quedan "sin costo" a propósito.
+insert into public.variant_costs (variant_id, costo_promedio)
+select v.id, c.costo
+from public.product_variants v
+join public.products p on p.id = v.product_id
+join (values
+  ('cabello-jumbo-premium', 1, 9000.0), ('cabello-jumbo-premium', 2, 10500.0), ('cabello-jumbo-premium', 3, 10500.0),
+  ('ombre-miel-1b-27', 1, 12000.0), ('ombre-miel-1b-27', 2, 12000.0),
+  ('base-mate-larga-duracion', 1, 21000.0), ('base-mate-larga-duracion', 2, 21000.0),
+  ('labial-liquido-mate', 1, 7000.0), ('labial-liquido-mate', 2, 7000.0),
+  ('gel-edge-control', 1, 7000.0), ('mousse-para-trenzas', 1, 9500.0),
+  ('pelo-pesado', 1, 40.5), ('anillos-para-trenzas', 1, 4000.0), ('anillos-para-trenzas', 2, 4000.0)
+) as c(slug, orden, costo) on c.slug = p.slug and c.orden = v.orden;
+
+-- El movimiento inicial toma el costo cargado
+update public.inventory_movements m set costo_unitario = c.costo_promedio
+from public.variant_costs c where c.variant_id = m.variant_id and m.tipo = 'inicial';

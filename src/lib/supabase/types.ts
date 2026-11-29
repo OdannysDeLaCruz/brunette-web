@@ -65,6 +65,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"inventory_movements": {
+                  Row: {
+                    "cantidad": number,"costo_unitario": number | null,"created_at": string,"id": string,"motivo": string | null,"precio_unitario": number | null,"ref_id": string | null,"ref_tipo": string | null,"stock_resultante": number,"tipo": Database["public"]['Enums']["movement_type"],"user_id": string | null,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"costo_unitario"?: number | null,"created_at"?: string,"id"?: string,"motivo"?: string | null,"precio_unitario"?: number | null,"ref_id"?: string | null,"ref_tipo"?: string | null,"stock_resultante": number,"tipo": Database["public"]['Enums']["movement_type"],"user_id"?: string | null,"variant_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"costo_unitario"?: number | null,"created_at"?: string,"id"?: string,"motivo"?: string | null,"precio_unitario"?: number | null,"ref_id"?: string | null,"ref_tipo"?: string | null,"stock_resultante"?: number,"tipo"?: Database["public"]['Enums']["movement_type"],"user_id"?: string | null,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inventory_movements_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"order_items": {
                   Row: {
                     "bajo_pedido": boolean,"cantidad": number,"cantidad_descontada": number,"color_snapshot": string | null,"dias_entrega": number | null,"id": string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id": string | null,"unidad": string,"variant_id": string | null
@@ -159,14 +179,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"minimo": number,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"salto": number,"slug": string,"unidad": string,"updated_at": string
+                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"minimo": number,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"precio_mayorista": number | null,"precio_peinadora": number | null,"salto": number,"slug": string,"unidad": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"salto"?: number,"slug": string,"unidad"?: string,"updated_at"?: string
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"precio_mayorista"?: number | null,"precio_peinadora"?: number | null,"salto"?: number,"slug": string,"unidad"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"salto"?: number,"slug"?: string,"unidad"?: string,"updated_at"?: string
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"precio_mayorista"?: number | null,"precio_peinadora"?: number | null,"salto"?: number,"slug"?: string,"unidad"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -176,6 +196,46 @@ isOneToOne: false
       referencedRelation: "categories"
       referencedColumns: ["id"]
     }
+                  ]
+                },"purchase_items": {
+                  Row: {
+                    "cantidad": number,"costo_unitario": number,"id": string,"purchase_id": string,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"costo_unitario": number,"id"?: string,"purchase_id": string,"variant_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"costo_unitario"?: number,"id"?: string,"purchase_id"?: string,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "purchase_items_purchase_id_fkey"
+      columns: ["purchase_id"]
+isOneToOne: false
+      referencedRelation: "purchases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchase_items_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"purchases": {
+                  Row: {
+                    "created_at": string,"fecha": string,"id": string,"idempotency_key": string | null,"nota": string | null,"proveedor": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"fecha"?: string,"id"?: string,"idempotency_key"?: string | null,"nota"?: string | null,"proveedor"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"fecha"?: string,"id"?: string,"idempotency_key"?: string | null,"nota"?: string | null,"proveedor"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"staff": {
                   Row: {
@@ -193,17 +253,37 @@ isOneToOne: false
                   ]
                 },"store_settings": {
                   Row: {
-                    "direccion": string,"envio_gratis_desde": number | null,"envio_gratis_modo": Database["public"]['Enums']["free_delivery_mode"],"facebook": string,"horario": string,"id": number,"instagram": string,"maps_url": string,"msg_mayoristas": string,"nit": string,"nombre_tienda": string,"politica_datos": string,"razon_social": string,"tiktok": string,"whatsapp": string
+                    "direccion": string,"envio_gratis_desde": number | null,"envio_gratis_modo": Database["public"]['Enums']["free_delivery_mode"],"facebook": string,"horario": string,"id": number,"instagram": string,"maps_url": string,"msg_mayoristas": string,"nit": string,"nombre_tienda": string,"politica_datos": string,"razon_social": string,"tiktok": string,"tope_descuento_vendedor": number,"whatsapp": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "direccion"?: string,"envio_gratis_desde"?: number | null,"envio_gratis_modo"?: Database["public"]['Enums']["free_delivery_mode"],"facebook"?: string,"horario"?: string,"id"?: number,"instagram"?: string,"maps_url"?: string,"msg_mayoristas"?: string,"nit"?: string,"nombre_tienda"?: string,"politica_datos"?: string,"razon_social"?: string,"tiktok"?: string,"whatsapp"?: string
+                    "direccion"?: string,"envio_gratis_desde"?: number | null,"envio_gratis_modo"?: Database["public"]['Enums']["free_delivery_mode"],"facebook"?: string,"horario"?: string,"id"?: number,"instagram"?: string,"maps_url"?: string,"msg_mayoristas"?: string,"nit"?: string,"nombre_tienda"?: string,"politica_datos"?: string,"razon_social"?: string,"tiktok"?: string,"tope_descuento_vendedor"?: number,"whatsapp"?: string
                   }
                   Update: {
-                    "direccion"?: string,"envio_gratis_desde"?: number | null,"envio_gratis_modo"?: Database["public"]['Enums']["free_delivery_mode"],"facebook"?: string,"horario"?: string,"id"?: number,"instagram"?: string,"maps_url"?: string,"msg_mayoristas"?: string,"nit"?: string,"nombre_tienda"?: string,"politica_datos"?: string,"razon_social"?: string,"tiktok"?: string,"whatsapp"?: string
+                    "direccion"?: string,"envio_gratis_desde"?: number | null,"envio_gratis_modo"?: Database["public"]['Enums']["free_delivery_mode"],"facebook"?: string,"horario"?: string,"id"?: number,"instagram"?: string,"maps_url"?: string,"msg_mayoristas"?: string,"nit"?: string,"nombre_tienda"?: string,"politica_datos"?: string,"razon_social"?: string,"tiktok"?: string,"tope_descuento_vendedor"?: number,"whatsapp"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"variant_costs": {
+                  Row: {
+                    "actualizado_at": string,"costo_promedio": number,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_at"?: string,"costo_promedio": number,"variant_id": string
+                  }
+                  Update: {
+                    "actualizado_at"?: string,"costo_promedio"?: number,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "variant_costs_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: true
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
@@ -238,6 +318,8 @@ isOneToOne: false
 "nuevo": boolean,
 "peso_g": number | null,
 "precio": number,
+"precio_mayorista": number | null,
+"precio_peinadora": number | null,
 "salto": number,
 "slug": string,
 "unidad": string,
@@ -257,7 +339,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "delivery_type": "domicilio"|"recogida"|"corregimiento","free_delivery_mode": "off"|"always"|"threshold","order_status": "nuevo"|"confirmado"|"entregado"|"cancelado"
+            "delivery_type": "domicilio"|"recogida"|"corregimiento","free_delivery_mode": "off"|"always"|"threshold","movement_type": "entrada"|"inicial"|"venta_local"|"anulacion_local"|"venta_online"|"anulacion_online"|"ajuste","order_status": "nuevo"|"confirmado"|"entregado"|"cancelado"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -377,7 +459,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "delivery_type": ["domicilio", "recogida", "corregimiento"],"free_delivery_mode": ["off", "always", "threshold"],"order_status": ["nuevo", "confirmado", "entregado", "cancelado"]
+            "delivery_type": ["domicilio", "recogida", "corregimiento"],"free_delivery_mode": ["off", "always", "threshold"],"movement_type": ["entrada", "inicial", "venta_local", "anulacion_local", "venta_online", "anulacion_online", "ajuste"],"order_status": ["nuevo", "confirmado", "entregado", "cancelado"]
           }
         }
 } as const

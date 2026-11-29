@@ -20,6 +20,7 @@ const fallback: StoreSettings = {
   politica_datos: '',
   envio_gratis_modo: 'off',
   envio_gratis_desde: null,
+  tope_descuento_vendedor: 20,
 }
 
 export async function getStoreSettings(): Promise<StoreSettings> {
