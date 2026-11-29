@@ -57,8 +57,9 @@ async function Pedido({ params }: { params: PageProps<'/pedido/[token]'>['params
             </li>
           ))}
         </ul>
-        <p className="mt-3 border-t-2 border-tinta pt-3 text-sm">{entregas[o.deliveryType]}</p>
-        <p className="font-display text-lg font-extrabold">{totalLabel(o.deliveryType, o.subtotal, false)}</p>
+        <p className="mt-3 border-t-2 border-tinta pt-3 text-sm">{entregas[o.deliveryType]}
+          {o.freeDelivery && o.deliveryType === "domicilio" && " · ¡gratis!"}</p>
+        <p className="font-display text-lg font-extrabold">{totalLabel(o.deliveryType, o.subtotal, o.freeDelivery)}</p>
       </div>
       <Link href="/" className="block text-center font-bold text-fucsia">
         Seguir comprando

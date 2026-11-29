@@ -23,8 +23,8 @@ describe('validateCart', () => {
     const rows = [row(), row({ variantId: 'v2', productId: 'p2', productName: 'Gel Edge Control', colorName: null, product: { ...product, precio: 15900 } })]
     const r = validateCart(
       [
-        { variantId: 'v1', qty: 3, expectedUnitPrice: 18900 },
-        { variantId: 'v2', qty: 1, expectedUnitPrice: 15900 },
+        { variantId: 'v1', qty: 3, expectedUnitPrice: 18900, expectedBackorder: false },
+        { variantId: 'v2', qty: 1, expectedUnitPrice: 15900, expectedBackorder: false },
       ],
       rows,
       now,
@@ -40,14 +40,14 @@ describe('validateCart', () => {
   })
 
   it('rejects quantities above stock', () => {
-    expect(validateCart([{ variantId: 'v1', qty: 3, expectedUnitPrice: 18900 }], [row({ stock: 2 })], now)).toEqual({
+    expect(validateCart([{ variantId: 'v1', qty: 3, expectedUnitPrice: 18900, expectedBackorder: false }], [row({ stock: 2 })], now)).toEqual({
       ok: false,
       problems: [{ variantId: 'v1', kind: 'exceeds_stock', maxQty: 2 }],
     })
   })
 
   it('reports a changed price with the new price', () => {
-    expect(validateCart([{ variantId: 'v1', qty: 1, expectedUnitPrice: 17000 }], [row()], now)).toEqual({
+    expect(validateCart([{ variantId: 'v1', qty: 1, expectedUnitPrice: 17000, expectedBackorder: false }], [row()], now)).toEqual({
       ok: false,
       problems: [{ variantId: 'v1', kind: 'price_changed', newPrice: 18900 }],
     })
@@ -56,8 +56,8 @@ describe('validateCart', () => {
   it('reports inactive and missing variants', () => {
     const r = validateCart(
       [
-        { variantId: 'v1', qty: 1, expectedUnitPrice: 18900 },
-        { variantId: 'zz', qty: 1, expectedUnitPrice: 1 },
+        { variantId: 'v1', qty: 1, expectedUnitPrice: 18900, expectedBackorder: false },
+        { variantId: 'zz', qty: 1, expectedUnitPrice: 1, expectedBackorder: false },
       ],
       [row({ activo: false })],
       now,
@@ -66,20 +66,34 @@ describe('validateCart', () => {
   })
 
   it('reports sold out variants without lead days', () => {
-    expect(validateCart([{ variantId: 'v1', qty: 1, expectedUnitPrice: 18900 }], [row({ stock: 0 })], now)).toEqual({
+    expect(validateCart([{ variantId: 'v1', qty: 1, expectedUnitPrice: 18900, expectedBackorder: false }], [row({ stock: 0 })], now)).toEqual({
       ok: false,
       problems: [{ variantId: 'v1', kind: 'sold_out' }],
     })
   })
 
   it('allows backorder without cap and marks lead days', () => {
-    const r = validateCart([{ variantId: 'v1', qty: 10, expectedUnitPrice: 18900 }], [row({ stock: 0, dias_entrega: 5 })], now)
+    const r = validateCart([{ variantId: 'v1', qty: 10, expectedUnitPrice: 18900, expectedBackorder: true }], [row({ stock: 0, dias_entrega: 5 })], now)
     expect(r.ok).toBe(true)
     if (r.ok) expect(r.items[0]).toMatchObject({ qty: 10, backorderDays: 5, lineTotal: 189000 })
   })
 
+  it('reports when an in-stock line became backorder', () => {
+    expect(validateCart([{ variantId: 'v1', qty: 2, expectedUnitPrice: 18900, expectedBackorder: false }], [row({ stock: 0, dias_entrega: 5 })], now)).toEqual({
+      ok: false,
+      problems: [{ variantId: 'v1', kind: 'availability_changed', backorderDays: 5 }],
+    })
+  })
+
+  it('reports when a backorder line is back in stock (with its new cap)', () => {
+    expect(validateCart([{ variantId: 'v1', qty: 2, expectedUnitPrice: 18900, expectedBackorder: true }], [row({ stock: 4 })], now)).toEqual({
+      ok: false,
+      problems: [{ variantId: 'v1', kind: 'availability_changed', backorderDays: null, maxQty: 4 }],
+    })
+  })
+
   it('rejects an empty cart and non-positive quantities', () => {
     expect(validateCart([], [], now).ok).toBe(false)
-    expect(validateCart([{ variantId: 'v1', qty: 0, expectedUnitPrice: 18900 }], [row()], now).ok).toBe(false)
+    expect(validateCart([{ variantId: 'v1', qty: 0, expectedUnitPrice: 18900, expectedBackorder: false }], [row()], now).ok).toBe(false)
   })
 })

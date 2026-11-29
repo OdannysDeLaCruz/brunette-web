@@ -108,6 +108,35 @@ describe('saveProductCore', () => {
   })
 })
 
+describe('saveProductCore stock safety', () => {
+  async function setup() {
+    const c = await adminClient()
+    const created = await saveProductCore(c, base({ nombre: 'Stock Seguro', stock: 10 }))
+    if (!created.ok) throw new Error()
+    const { data: v } = await c.from('product_variants').select('id').eq('product_id', created.id).single()
+    // mientras el formulario está abierto, se confirma un pedido: 10 → 8
+    await c.from('product_variants').update({ stock: 8 }).eq('id', v!.id)
+    return { c, id: created.id, variantId: v!.id }
+  }
+
+  it('saving other fields does not overwrite a stock that changed meanwhile', async () => {
+    const { c, id, variantId } = await setup()
+    const r = await saveProductCore(c, base({ id, nombre: 'Stock Seguro', precio: 20000, stock: 10, stock_original: 10 }))
+    expect(r.ok).toBe(true)
+    const { data } = await c.from('product_variants').select('stock').eq('id', variantId).single()
+    expect(data!.stock).toBe(8)
+  })
+
+  it('editing a stock that changed meanwhile reports a conflict', async () => {
+    const { c, id, variantId } = await setup()
+    const r = await saveProductCore(c, base({ id, nombre: 'Stock Seguro', stock: 15, stock_original: 10 }))
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.errors.stock).toMatch(/cambió mientras editabas/)
+    const { data } = await c.from('product_variants').select('stock').eq('id', variantId).single()
+    expect(data!.stock).toBe(8)
+  })
+})
+
 describe('quickUpdateVariantCore', () => {
   it('rejects negative stock and updates valid values', async () => {
     const c = await adminClient()

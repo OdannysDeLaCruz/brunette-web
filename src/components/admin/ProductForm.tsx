@@ -47,6 +47,8 @@ export function ProductForm({ initial, categories, familias }: { initial: Produc
     }
     setErrors({})
     setSaved(true)
+    // lo guardado pasa a ser el nuevo punto de partida del stock
+    setD((x) => ({ ...x, stock_original: x.stock, variants: x.variants.map((v) => ({ ...v, stock_original: v.stock })) }))
     if (!d.id) router.push(`/admin/productos/${r.id}`)
     else router.refresh()
   }

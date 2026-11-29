@@ -12,7 +12,7 @@ import { validateCart } from './validate-cart'
 type Deps = { supabase: SupabaseClient<Database>; now: Date; ip: string; limiter: RateLimiter }
 
 const schema = z.object({
-  lines: z.array(z.object({ variantId: z.string().uuid(), qty: z.number().int().positive(), expectedUnitPrice: z.number().int().nonnegative() })).min(1).max(100),
+  lines: z.array(z.object({ variantId: z.string().uuid(), qty: z.number().int().positive(), expectedUnitPrice: z.number().int().nonnegative(), expectedBackorder: z.boolean() })).min(1).max(100),
   deliveryType: z.enum(['domicilio', 'recogida', 'corregimiento']),
   nombre: z.string().trim().max(80),
   celular: z.string().max(30),

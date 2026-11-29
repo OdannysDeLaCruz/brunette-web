@@ -17,6 +17,14 @@ describe('fetchPublicOrder', () => {
     expect(json).not.toContain('Cra 9')
   })
 
+  it('carries the free-delivery flag', async () => {
+    const { product, variant } = await makeProduct({ stock: 5 })
+    const payload = { ...orderPayload([{ product_id: product.id, variant_id: variant.id, cantidad: 1 }]), envio_gratis: true }
+    const { data } = await service().rpc('create_order', { payload })
+    const o = (await fetchPublicOrder(service(), data![0].token))!
+    expect(o.freeDelivery).toBe(true)
+  })
+
   it('returns null for an unknown or malformed token', async () => {
     expect(await fetchPublicOrder(service(), 'a'.repeat(32))).toBeNull()
     expect(await fetchPublicOrder(service(), "x' or 1=1")).toBeNull()

@@ -32,11 +32,7 @@ Datos de ejemplo: `supabase/seed.sql` (productos ficticios).
    pnpm exec supabase db push
    ```
    Esto crea tablas, seguridad (RLS), funciones y el bucket de fotos `catalogo`. **No** sube el seed: tu catálogo real lo cargas desde el admin o por CSV.
-3. Crea la fila de ajustes y tu admin:
-   ```bash
-   # en Supabase → SQL Editor:
-   insert into store_settings (id) values (1) on conflict do nothing;
-   ```
+3. Crea tu usuario admin:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://TU_PROJECT_REF.supabase.co SUPABASE_SERVICE_ROLE_KEY=... pnpm admin:create tu@correo.com
    ```

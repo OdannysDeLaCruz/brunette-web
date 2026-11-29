@@ -31,6 +31,16 @@ export function validateCart(lines: CartLineInput[], rows: VariantRow[], now: Da
       problems.push({ variantId: line.variantId, kind: 'sold_out' })
       continue
     }
+    // la clienta debe saber si su producto pasó a "bajo pedido" (o volvió a haber stock) antes de pedir
+    const isBackorder = availability.kind === 'backorder'
+    if (isBackorder !== line.expectedBackorder) {
+      problems.push(
+        isBackorder
+          ? { variantId: line.variantId, kind: 'availability_changed', backorderDays: availability.days }
+          : { variantId: line.variantId, kind: 'availability_changed', backorderDays: null, maxQty: max ?? undefined },
+      )
+      continue
+    }
     if (max != null && line.qty > max) {
       problems.push({ variantId: line.variantId, kind: 'exceeds_stock', maxQty: max })
       continue

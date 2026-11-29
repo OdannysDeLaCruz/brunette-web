@@ -53,6 +53,20 @@ describe('cart store', () => {
     expect(v2).toMatchObject({ variantId: 'v2', unitPrice: 21000 })
   })
 
+  it('availability_changed updates backorder days and cap', () => {
+    useCart.getState().addLine({ ...base, maxQty: 10 }, 2)
+    useCart.getState().applyServerCorrections([{ variantId: 'v1', kind: 'availability_changed', backorderDays: 5 }])
+    expect(lines()[0]).toMatchObject({ qty: 2, backorderDays: 5, maxQty: null })
+    useCart.getState().applyServerCorrections([{ variantId: 'v1', kind: 'availability_changed', backorderDays: null, maxQty: 1 }])
+    expect(lines()[0]).toMatchObject({ qty: 1, backorderDays: null, maxQty: 1 })
+  })
+
+  it('exceeds_stock clears a stale backorder mark', () => {
+    useCart.getState().addLine({ ...base, maxQty: null, backorderDays: 5 }, 3)
+    useCart.getState().applyServerCorrections([{ variantId: 'v1', kind: 'exceeds_stock', maxQty: 2 }])
+    expect(lines()[0]).toMatchObject({ qty: 2, maxQty: 2, backorderDays: null })
+  })
+
   it('removes sold out and not found lines on correction', () => {
     useCart.getState().addLine(base, 1)
     useCart.getState().addLine({ ...base, variantId: 'v2' }, 1)

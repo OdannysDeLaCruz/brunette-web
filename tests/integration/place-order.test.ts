@@ -11,7 +11,7 @@ const deps = () => ({ supabase: service(), now, ip: '1.2.3.4', limiter: createRa
 async function input(over: Partial<CreateOrderInput> = {}): Promise<CreateOrderInput> {
   const { variant } = await makeProduct({ stock: 5, precio: 18900 })
   return {
-    lines: [{ variantId: variant.id, qty: 2, expectedUnitPrice: 18900 }],
+    lines: [{ variantId: variant.id, qty: 2, expectedUnitPrice: 18900, expectedBackorder: false }],
     deliveryType: 'domicilio',
     nombre: 'Laura Pérez',
     celular: '+57 300 123 4567',

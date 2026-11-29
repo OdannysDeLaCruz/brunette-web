@@ -10,6 +10,8 @@ export type VariantFormData = {
   familia_color: string | null
   precio: number | null
   stock: number
+  /** stock que tenía al abrir el formulario: solo se escribe stock si el usuario lo cambió (y si nadie lo cambió entretanto) */
+  stock_original?: number
   dias_entrega: number | null
   activa: boolean
 }
@@ -30,6 +32,7 @@ export type ProductFormData = {
   /** false: producto sin colores → una variante oculta con stock/dias_entrega de abajo */
   hasColors: boolean
   stock: number
+  stock_original?: number
   dias_entrega: number | null
   variants: VariantFormData[]
 }
@@ -47,6 +50,7 @@ const variantSchema = z.object({
   familia_color: z.string().trim().max(40).nullable(),
   precio: int(0).nullable(),
   stock: int(0),
+  stock_original: int(0).optional(),
   dias_entrega: int(1).nullable(),
   activa: z.boolean(),
 })
@@ -66,6 +70,7 @@ const productSchema = z.object({
   activo: z.boolean(),
   hasColors: z.boolean(),
   stock: int(0),
+  stock_original: int(0).optional(),
   dias_entrega: int(1).nullable(),
   variants: z.array(variantSchema).max(100),
 })
@@ -137,6 +142,7 @@ export async function saveProductCore(client: SupabaseClient, raw: ProductFormDa
           familia_color: null,
           precio: null,
           stock: d.stock,
+          stock_original: d.stock_original,
           dias_entrega: d.dias_entrega,
           activa: true,
           oculta: true,
@@ -160,8 +166,23 @@ export async function saveProductCore(client: SupabaseClient, raw: ProductFormDa
     }
     if (v.id && existingIds.has(v.id)) {
       kept.add(v.id)
-      const { error } = await client.from('product_variants').update(row).eq('id', v.id)
-      if (error) return { ok: false, errors: { variants: 'No se pudo guardar un color.' } }
+      const errKey = v.oculta ? 'stock' : 'variants'
+      const { stock, ...rest } = row
+      if (v.stock_original !== undefined && stock === v.stock_original) {
+        // stock sin tocar: no se pisa lo que haya cambiado entretanto (p. ej. un pedido confirmado)
+        const { error } = await client.from('product_variants').update(rest).eq('id', v.id)
+        if (error) return { ok: false, errors: { [errKey]: 'No se pudo guardar un color.' } }
+      } else {
+        let q = client.from('product_variants').update(row).eq('id', v.id)
+        if (v.stock_original !== undefined) q = q.eq('stock', v.stock_original)
+        const { data: upd, error } = await q.select('id')
+        if (error) return { ok: false, errors: { [errKey]: 'No se pudo guardar un color.' } }
+        if (!upd?.length) {
+          const { data: now } = await client.from('product_variants').select('stock').eq('id', v.id).single()
+          const label = v.oculta ? 'este producto' : v.codigo_color || v.nombre_color || 'un color'
+          return { ok: false, errors: { [errKey]: `El stock de ${label} cambió mientras editabas (ahora hay ${now?.stock ?? '?'}). Recarga la página y vuelve a intentarlo.` } }
+        }
+      }
     } else {
       const { error } = await client.from('product_variants').insert(row)
       if (error) return { ok: false, errors: { variants: 'No se pudo crear un color.' } }

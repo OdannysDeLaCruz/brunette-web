@@ -58,6 +58,8 @@ export function CheckoutForm({
   const [notice, setNotice] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const sendingRef = useRef(false)
+  // misma clave mientras no haya respuesta definitiva: si se pierde la conexión, el reintento no duplica el pedido
+  const keyRef = useRef<string | null>(null)
 
   const free = freeDeliveryStatus({ mode: store.envio_gratis_modo, threshold: store.envio_gratis_desde }, subtotal).applies
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }))
@@ -70,9 +72,10 @@ export function CheckoutForm({
     setSending(true)
     setNotice(null)
     setErrors({})
+    keyRef.current ??= newKey()
     try {
       const r = await submit({
-        lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty, expectedUnitPrice: l.unitPrice })),
+        lines: lines.map((l) => ({ variantId: l.variantId, qty: l.qty, expectedUnitPrice: l.unitPrice, expectedBackorder: l.backorderDays != null })),
         deliveryType: delivery!,
         nombre: f.nombre,
         celular: f.celular,
@@ -81,8 +84,10 @@ export function CheckoutForm({
         municipio: f.municipio,
         notas: f.notas,
         aceptaDatos: consent,
-        idempotencyKey: newKey(),
+        idempotencyKey: keyRef.current,
       })
+      // respuesta definitiva del servidor: el próximo intento es un pedido nuevo
+      keyRef.current = null
       if (r.ok) {
         clear()
         onSuccess(r)

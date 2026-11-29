@@ -232,3 +232,16 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
 
   return plan
 }
+
+/** Cambios de stock del archivo, para que el admin los vea antes de aplicar (el stock del CSV reemplaza el actual). */
+export function describeStockChanges(plan: ImportPlan, existing: ExistingCatalog): { label: string; from: number; to: number }[] {
+  const variants = new Map(existing.variants.map((v) => [v.id, v]))
+  const products = new Map(existing.products.map((p) => [p.id, p]))
+  return plan.variantUpdates.flatMap((u) => {
+    const v = variants.get(u.id)
+    if (!v || u.changes.stock === undefined) return []
+    const name = products.get(v.product_id)?.nombre ?? ''
+    const color = v.oculta ? null : v.codigo_color || v.nombre_color
+    return [{ label: [name, color].filter(Boolean).join(' · '), from: v.stock, to: u.changes.stock }]
+  })
+}

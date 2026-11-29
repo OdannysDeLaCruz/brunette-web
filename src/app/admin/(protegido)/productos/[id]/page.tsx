@@ -41,6 +41,7 @@ export default async function EditarProducto({ params }: PageProps<'/admin/produ
     activo: p.activo,
     hasColors,
     stock: hidden?.stock ?? 0,
+    stock_original: hidden?.stock,
     dias_entrega: hidden?.dias_entrega ?? null,
     variants: colored.map((v) => ({
       id: v.id,
@@ -50,6 +51,7 @@ export default async function EditarProducto({ params }: PageProps<'/admin/produ
       familia_color: v.familia_color,
       precio: v.precio,
       stock: v.stock,
+      stock_original: v.stock,
       dias_entrega: v.dias_entrega,
       activa: v.activa,
     })),

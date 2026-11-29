@@ -96,6 +96,22 @@ describe('CheckoutForm', () => {
     expect(onNotice).toHaveBeenCalledWith('Algunos productos de tu carrito ya no están disponibles y los quitamos. Revisa antes de pedir.')
   })
 
+  it('a retry after a lost response reuses the same idempotency key', async () => {
+    const submit = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ ok: true, codigo: 'A1001', token: 't'.repeat(32), whatsappUrl: 'https://wa.me/57300?text=x' })
+    render(<CheckoutForm store={store} submit={submit} onSuccess={vi.fn()} />)
+    fireEvent.click(screen.getByRole('radio', { name: /Recoger en tienda/ }))
+    fill()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo/ }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Pedir por WhatsApp/ })))
+    expect(screen.getByText(/Revisa tu conexión/)).toBeInTheDocument()
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Pedir por WhatsApp/ })))
+    expect(submit).toHaveBeenCalledTimes(2)
+    expect(submit.mock.calls[1][0].idempotencyKey).toBe(submit.mock.calls[0][0].idempotencyKey)
+  })
+
   it('shows field errors returned by the server', async () => {
     const { finish } = setup({ ok: false, fieldErrors: { celular: 'Escribe un celular válido de 10 dígitos (ej. 300 123 4567).' } })
     fireEvent.click(screen.getByRole('radio', { name: /Recoger en tienda/ }))

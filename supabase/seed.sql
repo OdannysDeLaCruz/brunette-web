@@ -2,7 +2,7 @@
 insert into public.store_settings (id, nombre_tienda, whatsapp, direccion, horario, maps_url, instagram, razon_social, nit, envio_gratis_modo, envio_gratis_desde, politica_datos)
 values (1, 'Tu Marca', '3001234567', 'Calle 16 #9-45, Centro, Valledupar', 'Lun a Sáb 8:00 a.m. – 7:00 p.m.',
         'https://maps.google.com/?q=Valledupar', 'https://instagram.com/', 'Tu Marca S.A.S.', '900.000.000-0', 'threshold', 150000, '')
-on conflict (id) do nothing;
+on conflict (id) do update set nombre_tienda = excluded.nombre_tienda, whatsapp = excluded.whatsapp, direccion = excluded.direccion, horario = excluded.horario, maps_url = excluded.maps_url, instagram = excluded.instagram, razon_social = excluded.razon_social, nit = excluded.nit, envio_gratis_modo = excluded.envio_gratis_modo, envio_gratis_desde = excluded.envio_gratis_desde;
 
 insert into public.color_families (nombre, orden) values
   ('Negro', 1), ('Castaño', 2), ('Rubio', 3), ('Rojizo', 4), ('Ombré', 5), ('Fantasía', 6);

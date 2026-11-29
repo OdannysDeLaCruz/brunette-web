@@ -55,6 +55,18 @@ export function CsvImporter() {
             <li className="rounded-lg bg-neutral-50 p-3">Fotos a descargar: <b>{preview.images}</b></li>
             <li className="rounded-lg bg-neutral-50 p-3">Categorías nuevas: <b>{preview.newCategories.join(', ') || '—'}</b></li>
           </ul>
+          {preview.stockChanges.length > 0 && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 p-3">
+              <p className="font-semibold text-amber-900">El stock del archivo reemplazará el actual. Revisa que esté al día (si exportaste hace rato, pudo haber pedidos confirmados):</p>
+              <ul className="mt-2 max-h-48 space-y-0.5 overflow-y-auto text-amber-900">
+                {preview.stockChanges.map((s, i) => (
+                  <li key={i}>
+                    {s.label}: {s.from} → <b>{s.to}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {preview.errors.length > 0 ? (
             <div className="rounded-lg border border-red-200 bg-red-50 p-3">
               <p className="font-semibold text-red-700">Corrige estos errores y vuelve a subir el archivo:</p>

@@ -65,7 +65,12 @@ export const useCart = create<CartState>()(
               if (!p) return [l]
               if (p.kind === 'exceeds_stock') {
                 const max = p.maxQty ?? 0
-                return max > 0 ? [{ ...l, qty: Math.min(l.qty, max), maxQty: max }] : []
+                return max > 0 ? [{ ...l, qty: Math.min(l.qty, max), maxQty: max, backorderDays: null }] : []
+              }
+              if (p.kind === 'availability_changed') {
+                if (p.backorderDays) return [{ ...l, maxQty: null, backorderDays: p.backorderDays }]
+                const max = p.maxQty ?? 0
+                return max > 0 ? [{ ...l, qty: Math.min(l.qty, max), maxQty: max, backorderDays: null }] : []
               }
               if (p.kind === 'price_changed' && p.newPrice != null) return [{ ...l, unitPrice: p.newPrice }]
               return []

@@ -1,7 +1,7 @@
 import type { DeliveryType } from '@/lib/domain/delivery'
 import type { PricingProduct, PricingVariant } from '@/lib/domain/pricing'
 
-export type CartLineInput = { variantId: string; qty: number; expectedUnitPrice: number }
+export type CartLineInput = { variantId: string; qty: number; expectedUnitPrice: number; expectedBackorder: boolean }
 
 export type VariantRow = {
   variantId: string
@@ -15,8 +15,8 @@ export type VariantRow = {
   variant: PricingVariant
 }
 
-export type CartProblemKind = 'not_found' | 'inactive' | 'sold_out' | 'exceeds_stock' | 'price_changed'
-export type CartProblem = { variantId: string; kind: CartProblemKind; maxQty?: number; newPrice?: number }
+export type CartProblemKind = 'not_found' | 'inactive' | 'sold_out' | 'exceeds_stock' | 'price_changed' | 'availability_changed'
+export type CartProblem = { variantId: string; kind: CartProblemKind; maxQty?: number; newPrice?: number; backorderDays?: number | null }
 
 export type PricedItem = {
   variantId: string

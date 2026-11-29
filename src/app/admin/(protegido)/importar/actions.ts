@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/admin/auth'
 import { applyImport as apply, loadCatalog, type ApplyResult } from '@/lib/csv/apply'
 import type { RowError } from '@/lib/csv/columns'
 import { parseCsv } from '@/lib/csv/parse'
-import { planImport } from '@/lib/csv/plan-import'
+import { describeStockChanges, planImport } from '@/lib/csv/plan-import'
 
 export type ImportPreview = {
   productCreates: number
@@ -14,19 +14,21 @@ export type ImportPreview = {
   variantUpdates: number
   images: number
   newCategories: string[]
+  stockChanges: { label: string; from: number; to: number }[]
   errors: RowError[]
 }
 
 async function plan(text: string) {
   const { supabase } = await requireAdmin()
   const parsed = parseCsv(text)
-  const p = planImport(parsed.rows, await loadCatalog(supabase))
+  const catalog = await loadCatalog(supabase)
+  const p = planImport(parsed.rows, catalog)
   p.errors = [...parsed.errors, ...p.errors].sort((a, b) => a.row - b.row)
-  return { supabase, plan: p }
+  return { supabase, plan: p, catalog }
 }
 
 export async function previewImport(text: string): Promise<ImportPreview> {
-  const { plan: p } = await plan(text)
+  const { plan: p, catalog } = await plan(text)
   return {
     productCreates: p.productCreates.length,
     variantCreates: p.variantCreates.length,
@@ -34,6 +36,7 @@ export async function previewImport(text: string): Promise<ImportPreview> {
     variantUpdates: p.variantUpdates.length,
     images: p.imageUrls.reduce((n, t) => n + t.urls.length, 0),
     newCategories: p.newCategories,
+    stockChanges: describeStockChanges(p, catalog),
     errors: p.errors,
   }
 }

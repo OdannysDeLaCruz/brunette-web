@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { exportCsv } from './export'
 import { parseCsv } from './parse'
-import { planImport, type ExistingCatalog } from './plan-import'
+import { describeStockChanges, planImport, type ExistingCatalog } from './plan-import'
 
 const catalog: ExistingCatalog = {
   categories: [{ id: 'c1', nombre: 'Trenzas' }],
@@ -93,6 +93,13 @@ describe('planImport', () => {
   it('reports an unknown producto_id', () => {
     const { rows } = parseCsv(csv('zz,,X,,,,1000,,,,,,,1,,si,,,'))
     expect(planImport(rows, catalog).errors[0]).toEqual({ row: 2, message: 'producto_id “zz” no existe.' })
+  })
+})
+
+describe('describeStockChanges', () => {
+  it('lists each stock change with product, color, current and new value', () => {
+    const { rows } = parseCsv(csv('p1,v2,Cabello Jumbo Premium,Trenzas,Fibra suave,165,18900,,Miel,27,#c27f3d,Rubio,22000,5,,si,no,si,'))
+    expect(describeStockChanges(planImport(rows, catalog), catalog)).toEqual([{ label: 'Cabello Jumbo Premium · 27', from: 12, to: 5 }])
   })
 })
 
