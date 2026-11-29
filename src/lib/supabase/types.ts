@@ -1,0 +1,374 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "admins": {
+                  Row: {
+                    "user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "user_id": string
+                  }
+                  Update: {
+                    "user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"banners": {
+                  Row: {
+                    "activo": boolean,"desde": string | null,"enlace": string | null,"hasta": string | null,"id": string,"imagen_url": string | null,"orden": number,"sticker": string | null,"subtitulo": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"desde"?: string | null,"enlace"?: string | null,"hasta"?: string | null,"id"?: string,"imagen_url"?: string | null,"orden"?: number,"sticker"?: string | null,"subtitulo"?: string,"titulo"?: string
+                  }
+                  Update: {
+                    "activo"?: boolean,"desde"?: string | null,"enlace"?: string | null,"hasta"?: string | null,"id"?: string,"imagen_url"?: string | null,"orden"?: number,"sticker"?: string | null,"subtitulo"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"categories": {
+                  Row: {
+                    "activa": boolean,"created_at": string,"id": string,"imagen_url": string | null,"nombre": string,"orden": number,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activa"?: boolean,"created_at"?: string,"id"?: string,"imagen_url"?: string | null,"nombre": string,"orden"?: number,"slug": string
+                  }
+                  Update: {
+                    "activa"?: boolean,"created_at"?: string,"id"?: string,"imagen_url"?: string | null,"nombre"?: string,"orden"?: number,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"color_families": {
+                  Row: {
+                    "id": string,"nombre": string,"orden": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"nombre": string,"orden"?: number
+                  }
+                  Update: {
+                    "id"?: string,"nombre"?: string,"orden"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"order_items": {
+                  Row: {
+                    "bajo_pedido": boolean,"cantidad": number,"cantidad_descontada": number,"color_snapshot": string | null,"dias_entrega": number | null,"id": string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id": string | null,"variant_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bajo_pedido"?: boolean,"cantidad": number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id"?: string | null,"variant_id"?: string | null
+                  }
+                  Update: {
+                    "bajo_pedido"?: boolean,"cantidad"?: number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot"?: string,"order_id"?: string,"precio_unitario"?: number,"product_id"?: string | null,"variant_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "acepto_datos_at": string,"barrio": string | null,"celular": string,"codigo": string,"created_at": string,"direccion": string | null,"envio_gratis": boolean,"estado": Database["public"]['Enums']["order_status"],"id": string,"idempotency_key": string,"municipio": string | null,"nombre": string,"nota_interna": string | null,"notas": string | null,"subtotal": number,"tipo_entrega": Database["public"]['Enums']["delivery_type"],"token": string,"updated_at": string,"valor_envio": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acepto_datos_at": string,"barrio"?: string | null,"celular": string,"codigo"?: string,"created_at"?: string,"direccion"?: string | null,"envio_gratis"?: boolean,"estado"?: Database["public"]['Enums']["order_status"],"id"?: string,"idempotency_key": string,"municipio"?: string | null,"nombre": string,"nota_interna"?: string | null,"notas"?: string | null,"subtotal": number,"tipo_entrega": Database["public"]['Enums']["delivery_type"],"token"?: string,"updated_at"?: string,"valor_envio"?: number | null
+                  }
+                  Update: {
+                    "acepto_datos_at"?: string,"barrio"?: string | null,"celular"?: string,"codigo"?: string,"created_at"?: string,"direccion"?: string | null,"envio_gratis"?: boolean,"estado"?: Database["public"]['Enums']["order_status"],"id"?: string,"idempotency_key"?: string,"municipio"?: string | null,"nombre"?: string,"nota_interna"?: string | null,"notas"?: string | null,"subtotal"?: number,"tipo_entrega"?: Database["public"]['Enums']["delivery_type"],"token"?: string,"updated_at"?: string,"valor_envio"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"product_images": {
+                  Row: {
+                    "id": string,"orden": number,"product_id": string,"url": string,"variant_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"orden"?: number,"product_id": string,"url": string,"variant_id"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"orden"?: number,"product_id"?: string,"url"?: string,"variant_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_images_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_images_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_variants": {
+                  Row: {
+                    "activa": boolean,"codigo_color": string | null,"created_at": string,"dias_entrega": number | null,"familia_color": string | null,"id": string,"muestra_hex": string | null,"muestra_img": string | null,"nombre_color": string | null,"oculta": boolean,"orden": number,"precio": number | null,"product_id": string,"stock": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activa"?: boolean,"codigo_color"?: string | null,"created_at"?: string,"dias_entrega"?: number | null,"familia_color"?: string | null,"id"?: string,"muestra_hex"?: string | null,"muestra_img"?: string | null,"nombre_color"?: string | null,"oculta"?: boolean,"orden"?: number,"precio"?: number | null,"product_id": string,"stock"?: number
+                  }
+                  Update: {
+                    "activa"?: boolean,"codigo_color"?: string | null,"created_at"?: string,"dias_entrega"?: number | null,"familia_color"?: string | null,"id"?: string,"muestra_hex"?: string | null,"muestra_img"?: string | null,"nombre_color"?: string | null,"oculta"?: boolean,"orden"?: number,"precio"?: number | null,"product_id"?: string,"stock"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_variants_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"store_settings": {
+                  Row: {
+                    "direccion": string,"envio_gratis_desde": number | null,"envio_gratis_modo": Database["public"]['Enums']["free_delivery_mode"],"facebook": string,"horario": string,"id": number,"instagram": string,"maps_url": string,"msg_mayoristas": string,"nit": string,"nombre_tienda": string,"politica_datos": string,"razon_social": string,"tiktok": string,"whatsapp": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "direccion"?: string,"envio_gratis_desde"?: number | null,"envio_gratis_modo"?: Database["public"]['Enums']["free_delivery_mode"],"facebook"?: string,"horario"?: string,"id"?: number,"instagram"?: string,"maps_url"?: string,"msg_mayoristas"?: string,"nit"?: string,"nombre_tienda"?: string,"politica_datos"?: string,"razon_social"?: string,"tiktok"?: string,"whatsapp"?: string
+                  }
+                  Update: {
+                    "direccion"?: string,"envio_gratis_desde"?: number | null,"envio_gratis_modo"?: Database["public"]['Enums']["free_delivery_mode"],"facebook"?: string,"horario"?: string,"id"?: number,"instagram"?: string,"maps_url"?: string,"msg_mayoristas"?: string,"nit"?: string,"nombre_tienda"?: string,"politica_datos"?: string,"razon_social"?: string,"tiktok"?: string,"whatsapp"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "create_order":
+{ Args: { "payload": Json }; Returns: {
+              "codigo": string,"token": string
+            }[]
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"search_products":
+{ Args: { "q": string }; Returns: {
+              "activo": boolean,
+"category_id": string | null,
+"created_at": string,
+"descripcion": string,
+"descuento_desde": string | null,
+"descuento_hasta": string | null,
+"descuento_pct": number | null,
+"destacado": boolean,
+"id": string,
+"nombre": string,
+"nuevo": boolean,
+"peso_g": number | null,
+"precio": number,
+"slug": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "products"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"set_order_status":
+{ Args: { "p_force"?: boolean,"p_order": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Json
+                           }
+          }
+          Enums: {
+            "delivery_type": "domicilio"|"recogida"|"corregimiento","free_delivery_mode": "off"|"always"|"threshold","order_status": "nuevo"|"confirmado"|"entregado"|"cancelado"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "delivery_type": ["domicilio", "recogida", "corregimiento"],"free_delivery_mode": ["off", "always", "threshold"],"order_status": ["nuevo", "confirmado", "entregado", "cancelado"]
+          }
+        }
+} as const
