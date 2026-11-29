@@ -3,7 +3,8 @@ import type { CsvRow, RowError } from './columns'
 
 const TRUE = new Set(['si', 'sí', 'yes', 'true', '1', 'x'])
 const FALSE = new Set(['no', 'false', '0'])
-export const NUMERIC_KEYS = ['peso_g', 'precio', 'descuento_pct', 'precio_color', 'stock', 'dias_entrega'] as const
+export const NUMERIC_KEYS = ['peso_g', 'precio', 'descuento_pct', 'precio_color', 'stock', 'dias_entrega', 'minimo', 'salto'] as const
+const UNITS: Record<string, 'unidad' | 'gramo'> = { unidad: 'unidad', unidades: 'unidad', und: 'unidad', u: 'unidad', gramo: 'gramo', gramos: 'gramo', g: 'gramo', gr: 'gramo' }
 export const BOOL_KEYS = ['activo', 'nuevo', 'destacado'] as const
 
 export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
@@ -48,6 +49,15 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
       return null
     }
 
+    const unidadRaw = str('unidad')?.toLowerCase() ?? null
+    let unidad: 'unidad' | 'gramo' | null = null
+    if (unidadRaw) {
+      unidad = UNITS[unidadRaw] ?? null
+      if (!unidad) {
+        errors.push({ row, message: 'Columna unidad: usa “unidad” o “gramo”.' })
+        bad = true
+      }
+    }
     const producto = str('producto')
     const r: CsvRow = {
       row,
@@ -73,6 +83,9 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
         .split('|')
         .map((u) => u.trim())
         .filter((u) => /^https?:\/\//.test(u)),
+      unidad,
+      minimo: num('minimo'),
+      salto: num('salto'),
     }
     if (!producto) {
       errors.push({ row, message: 'Falta el nombre del producto.' })

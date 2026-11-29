@@ -13,6 +13,9 @@ export type ExistingCatalog = {
     activo: boolean
     nuevo: boolean
     destacado: boolean
+    unidad: 'unidad' | 'gramo'
+    minimo: number
+    salto: number
   }[]
   variants: {
     id: string
@@ -39,6 +42,9 @@ type ProductFields = {
   activo: boolean
   nuevo: boolean
   destacado: boolean
+  unidad: 'unidad' | 'gramo'
+  minimo: number
+  salto: number
 }
 type VariantFields = {
   nombre_color: string | null
@@ -91,6 +97,9 @@ function productFieldsFrom(r: CsvRow): Partial<ProductFields> {
   if (r.activo != null) f.activo = r.activo
   if (r.nuevo != null) f.nuevo = r.nuevo
   if (r.destacado != null) f.destacado = r.destacado
+  if (r.unidad != null) f.unidad = r.unidad
+  if (r.minimo != null) f.minimo = r.minimo
+  if (r.salto != null) f.salto = r.salto
   return f
 }
 
@@ -205,6 +214,9 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
         activo: r.activo ?? true,
         nuevo: r.nuevo ?? false,
         destacado: r.destacado ?? false,
+        unidad: r.unidad ?? 'unidad',
+        minimo: r.minimo || 1,
+        salto: r.salto || 1,
         hasColors: hasColor,
       }
       newProducts.set(pKey, np)

@@ -29,6 +29,10 @@ export type ProductFormData = {
   nuevo: boolean
   destacado: boolean
   activo: boolean
+  /** venta por peso: precio por gramo, stock en gramos */
+  unidad?: 'unidad' | 'gramo'
+  minimo?: number
+  salto?: number
   /** false: producto sin colores → una variante oculta con stock/dias_entrega de abajo */
   hasColors: boolean
   stock: number
@@ -68,6 +72,9 @@ const productSchema = z.object({
   nuevo: z.boolean(),
   destacado: z.boolean(),
   activo: z.boolean(),
+  unidad: z.enum(['unidad', 'gramo']).optional(),
+  minimo: int(1).optional(),
+  salto: int(1).optional(),
   hasColors: z.boolean(),
   stock: int(0),
   stock_original: int(0).optional(),
@@ -83,6 +90,8 @@ const messages: Record<string, string> = {
   descuento_pct: 'El descuento debe estar entre 0 y 90%.',
   dias_entrega: 'Los días de entrega deben ser 1 o más.',
   variants: 'Revisa los colores: precio, stock y días deben ser números válidos.',
+  minimo: 'La cantidad mínima debe ser 1 o más.',
+  salto: 'El salto debe ser 1 o más.',
 }
 
 function zodErrors(e: z.ZodError): Record<string, string> {
@@ -112,6 +121,9 @@ export async function saveProductCore(client: SupabaseClient, raw: ProductFormDa
     nuevo: d.nuevo,
     destacado: d.destacado,
     activo: d.activo,
+    unidad: d.unidad ?? 'unidad',
+    minimo: d.minimo ?? 1,
+    salto: d.salto ?? 1,
   }
 
   let productId = d.id

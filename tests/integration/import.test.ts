@@ -5,7 +5,7 @@ import { parseCsv } from '@/lib/csv/parse'
 import { planImport } from '@/lib/csv/plan-import'
 import { adminClient } from './helpers'
 
-const H = 'producto_id,variante_id,producto,categoria,descripcion,peso_g,precio,descuento_pct,color_nombre,color_codigo,color_hex,familia_color,precio_color,stock,dias_entrega,activo,nuevo,destacado,imagenes'
+const H = 'producto_id,variante_id,producto,categoria,descripcion,peso_g,precio,descuento_pct,color_nombre,color_codigo,color_hex,familia_color,precio_color,stock,dias_entrega,activo,nuevo,destacado,imagenes,unidad,minimo,salto'
 
 describe('applyImport', () => {
   it('creates categories, products and variants, then a re-export round-trips with no changes', async () => {

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { variantLabel } from '@/lib/catalog/color'
 import { freeDeliveryStatus } from '@/lib/domain/delivery'
 import { normalizeColombianMobile } from '@/lib/domain/phone'
+import type { Unit } from '@/lib/domain/units'
 import type { RateLimiter } from '@/lib/rate-limit'
 import type { Database } from '@/lib/supabase/types'
 import { buildWhatsAppMessage, whatsappUrl } from './message'
@@ -12,7 +13,7 @@ import { validateCart } from './validate-cart'
 type Deps = { supabase: SupabaseClient<Database>; now: Date; ip: string; limiter: RateLimiter }
 
 const schema = z.object({
-  lines: z.array(z.object({ variantId: z.string().uuid(), qty: z.number().int().positive(), expectedUnitPrice: z.number().int().nonnegative(), expectedBackorder: z.boolean() })).min(1).max(100),
+  lines: z.array(z.object({ variantId: z.string().uuid(), qty: z.number().int().positive(), expectedUnitPrice: z.number().nonnegative(), expectedBackorder: z.boolean() })).min(1).max(100),
   deliveryType: z.enum(['domicilio', 'recogida', 'corregimiento']),
   nombre: z.string().trim().max(80),
   celular: z.string().max(30),
@@ -49,7 +50,7 @@ export async function placeOrder(raw: CreateOrderInput, deps: Deps): Promise<Cre
   const ids = input.lines.map((l) => l.variantId)
   const { data: variants, error } = await deps.supabase
     .from('product_variants')
-    .select('id, product_id, nombre_color, codigo_color, oculta, precio, stock, dias_entrega, activa, products(nombre, precio, descuento_pct, descuento_desde, descuento_hasta, activo)')
+    .select('id, product_id, nombre_color, codigo_color, oculta, precio, stock, dias_entrega, activa, products(nombre, precio, descuento_pct, descuento_desde, descuento_hasta, activo, unidad, minimo, salto)')
     .in('id', ids)
   if (error) return { ok: false, error: 'No pudimos revisar tu pedido. Intenta de nuevo.' }
 
@@ -65,8 +66,9 @@ export async function placeOrder(raw: CreateOrderInput, deps: Deps): Promise<Cre
         activo: v.activa && p.activo,
         stock: v.stock,
         dias_entrega: v.dias_entrega,
-        product: { precio: p.precio, descuento_pct: p.descuento_pct, descuento_desde: p.descuento_desde, descuento_hasta: p.descuento_hasta },
+        product: { precio: p.precio, descuento_pct: p.descuento_pct, descuento_desde: p.descuento_desde, descuento_hasta: p.descuento_hasta, unidad: p.unidad as Unit },
         variant: { precio: v.precio },
+        rules: { unit: p.unidad as Unit, min: p.minimo, step: p.salto },
       },
     ]
   })
@@ -97,6 +99,7 @@ export async function placeOrder(raw: CreateOrderInput, deps: Deps): Promise<Cre
       color: i.colorName ?? '',
       precio_unitario: i.unitPrice,
       cantidad: i.qty,
+      unidad: i.unit ?? 'unidad',
       bajo_pedido: i.backorderDays != null,
       dias_entrega: i.backorderDays ?? '',
     })),

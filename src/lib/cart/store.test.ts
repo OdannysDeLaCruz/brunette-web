@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cartSubtotal, useCart, type CartLine } from './store'
+import { cartCount, cartSubtotal, useCart, type CartLine } from './store'
 
 const base: Omit<CartLine, 'qty'> = {
   variantId: 'v1',
@@ -75,6 +75,33 @@ describe('cart store', () => {
       { variantId: 'v2', kind: 'not_found' },
     ])
     expect(lines()).toHaveLength(0)
+  })
+
+  describe('sold by weight', () => {
+    const gram = { ...base, variantId: 'g1', name: 'Pelo Pesado', unitPrice: 80, maxQty: 2350, unit: 'gramo' as const, min: 100, step: 50 }
+    it('adds the minimum and moves in 50 g steps', () => {
+      useCart.getState().addLine(gram, 100)
+      expect(lines()[0].qty).toBe(100)
+      useCart.getState().setQty('g1', 150)
+      expect(lines()[0].qty).toBe(150)
+      useCart.getState().setQty('g1', 170)
+      expect(lines()[0].qty).toBe(150)
+    })
+    it('going under the minimum removes the line', () => {
+      useCart.getState().addLine(gram, 100)
+      useCart.getState().setQty('g1', 50)
+      expect(lines()).toHaveLength(0)
+    })
+    it('caps at the biggest valid quantity in stock', () => {
+      useCart.getState().addLine({ ...gram, maxQty: 330 }, 500)
+      expect(lines()[0].qty).toBe(300)
+    })
+    it('subtotal uses grams × price per gram and counts the line once', () => {
+      useCart.getState().addLine(gram, 150)
+      useCart.getState().addLine({ ...base, maxQty: null }, 2)
+      expect(cartSubtotal(lines())).toBe(12000 + 37800)
+      expect(cartCount(lines())).toBe(3)
+    })
   })
 
   it('computes subtotal', () => {

@@ -6,16 +6,18 @@ import { describeStockChanges, planImport, type ExistingCatalog } from './plan-i
 const catalog: ExistingCatalog = {
   categories: [{ id: 'c1', nombre: 'Trenzas' }],
   products: [
-    { id: 'p1', nombre: 'Cabello Jumbo Premium', categoryName: 'Trenzas', descripcion: 'Fibra suave', peso_g: 165, precio: 18900, descuento_pct: null, activo: true, nuevo: false, destacado: true },
+    { id: 'p1', nombre: 'Cabello Jumbo Premium', categoryName: 'Trenzas', descripcion: 'Fibra suave', peso_g: 165, precio: 18900, descuento_pct: null, activo: true, nuevo: false, destacado: true, unidad: 'unidad', minimo: 1, salto: 1 },
+    { id: 'p2', nombre: 'Pelo Pesado', categoryName: 'Trenzas', descripcion: '', peso_g: null, precio: 80, descuento_pct: null, activo: true, nuevo: false, destacado: false, unidad: 'gramo', minimo: 100, salto: 50 },
   ],
   variants: [
     { id: 'v1', product_id: 'p1', nombre_color: 'Negro natural', codigo_color: '1B', muestra_hex: '#1b1512', familia_color: 'Negro', precio: null, stock: 40, dias_entrega: null, oculta: false },
+    { id: 'v3', product_id: 'p2', nombre_color: null, codigo_color: null, muestra_hex: null, familia_color: null, precio: null, stock: 2350, dias_entrega: null, oculta: true },
     { id: 'v2', product_id: 'p1', nombre_color: 'Miel', codigo_color: '27', muestra_hex: '#c27f3d', familia_color: 'Rubio', precio: 22000, stock: 12, dias_entrega: null, oculta: false },
   ],
   images: [{ product_id: 'p1', variant_id: 'v1', url: 'https://x.test/1b.jpg' }],
 }
 
-const H = 'producto_id,variante_id,producto,categoria,descripcion,peso_g,precio,descuento_pct,color_nombre,color_codigo,color_hex,familia_color,precio_color,stock,dias_entrega,activo,nuevo,destacado,imagenes'
+const H = 'producto_id,variante_id,producto,categoria,descripcion,peso_g,precio,descuento_pct,color_nombre,color_codigo,color_hex,familia_color,precio_color,stock,dias_entrega,activo,nuevo,destacado,imagenes,unidad,minimo,salto'
 const csv = (...rows: string[]) => [H, ...rows].join('\n')
 
 describe('planImport', () => {
@@ -93,6 +95,27 @@ describe('planImport', () => {
   it('reports an unknown producto_id', () => {
     const { rows } = parseCsv(csv('zz,,X,,,,1000,,,,,,,1,,si,,,'))
     expect(planImport(rows, catalog).errors[0]).toEqual({ row: 2, message: 'producto_id “zz” no existe.' })
+  })
+})
+
+describe('weight columns', () => {
+  it('creates a product sold by grams with minimum and step', () => {
+    const { rows, errors } = parseCsv(csv(',,Pelo Liso Granel,Trenzas,,,90,,,,,,,1500,,si,si,no,,gramo,100,50'))
+    expect(errors).toEqual([])
+    const plan = planImport(rows, catalog)
+    expect(plan.productCreates[0]).toMatchObject({ nombre: 'Pelo Liso Granel', precio: 90, unidad: 'gramo', minimo: 100, salto: 50 })
+    expect(plan.variantCreates[0]).toMatchObject({ stock: 1500, oculta: true })
+  })
+  it('accepts "g" and "gramos" and rejects unknown units', () => {
+    expect(parseCsv(csv(',,A,,,,90,,,,,,,1,,si,,,,g,100,50')).rows[0].unidad).toBe('gramo')
+    expect(parseCsv(csv(',,A,,,,90,,,,,,,1,,si,,,,gramos,100,50')).rows[0].unidad).toBe('gramo')
+    expect(parseCsv(csv(',,A,,,,90,,,,,,,1,,si,,,,kilo,,')).errors[0].message).toBe('Columna unidad: usa “unidad” o “gramo”.')
+  })
+  it('files without the new columns keep working (unidad stays as is)', () => {
+    const { rows } = parseCsv(csv('p2,v3,Pelo Pesado,Trenzas,,,80,,,,,,,2000,,si,no,no,'))
+    const plan = planImport(rows, catalog)
+    expect(plan.productUpdates).toEqual([])
+    expect(plan.variantUpdates).toEqual([{ id: 'v3', changes: { stock: 2000 } }])
   })
 })
 

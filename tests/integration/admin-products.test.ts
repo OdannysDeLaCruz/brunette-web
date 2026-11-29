@@ -108,6 +108,24 @@ describe('saveProductCore', () => {
   })
 })
 
+describe('saveProductCore by weight', () => {
+  it('stores unit, minimum and step, with price per gram', async () => {
+    const c = await adminClient()
+    const r = await saveProductCore(c, base({ nombre: 'Pelo Pesado Admin', precio: 80, unidad: 'gramo', minimo: 100, salto: 50, stock: 2350 }))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const { data } = await c.from('products').select('precio, unidad, minimo, salto, product_variants(stock)').eq('id', r.id).single()
+    expect(data).toMatchObject({ precio: 80, unidad: 'gramo', minimo: 100, salto: 50, product_variants: [{ stock: 2350 }] })
+  })
+
+  it('rejects a step or minimum of zero', async () => {
+    const c = await adminClient()
+    const r = await saveProductCore(c, base({ nombre: 'Malo', unidad: 'gramo', minimo: 0, salto: 50 }))
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.errors).toHaveProperty('minimo')
+  })
+})
+
 describe('saveProductCore stock safety', () => {
   async function setup() {
     const c = await adminClient()

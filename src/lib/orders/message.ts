@@ -1,4 +1,5 @@
 import { formatCOP } from '@/lib/domain/money'
+import { formatQty } from '@/lib/domain/units'
 import type { OrderForMessage } from './types'
 
 const formatCel = (c: string) => (c.length === 10 ? `${c.slice(0, 3)} ${c.slice(3, 6)} ${c.slice(6)}` : c)
@@ -11,7 +12,7 @@ function deliveryLine(o: OrderForMessage): string {
 
 export function buildWhatsAppMessage(o: OrderForMessage): string {
   const items = o.items.map((i) => {
-    const parts = [`• ${i.qty} × ${i.name}`]
+    const parts = [`• ${formatQty(i.qty, i.unit ?? 'unidad')} × ${i.name}`]
     if (i.colorName) parts.push(i.colorName)
     parts.push(formatCOP(i.lineTotal))
     const backorder = i.backorderDays ? ` (bajo pedido, llega en ${i.backorderDays} ${i.backorderDays === 1 ? 'día' : 'días'})` : ''

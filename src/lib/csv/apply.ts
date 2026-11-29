@@ -7,13 +7,13 @@ type Client = SupabaseClient
 export async function loadCatalog(c: Client): Promise<ExistingCatalog> {
   const [cats, prods, vars, imgs] = await Promise.all([
     c.from('categories').select('id, nombre'),
-    c.from('products').select('id, nombre, descripcion, peso_g, precio, descuento_pct, activo, nuevo, destacado, categories(nombre)').order('nombre').limit(10000),
+    c.from('products').select('id, nombre, descripcion, peso_g, precio, descuento_pct, activo, nuevo, destacado, unidad, minimo, salto, categories(nombre)').order('nombre').limit(10000),
     c.from('product_variants').select('id, product_id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, oculta, orden').eq('activa', true).order('orden').limit(50000),
     c.from('product_images').select('product_id, variant_id, url').order('orden').limit(50000),
   ])
   return {
     categories: cats.data ?? [],
-    products: (prods.data ?? []).map(({ categories, ...p }) => ({ ...p, categoryName: (categories as unknown as { nombre: string } | null)?.nombre ?? null })),
+    products: (prods.data ?? []).map(({ categories, ...p }) => ({ ...p, unidad: p.unidad as 'unidad' | 'gramo', categoryName: (categories as unknown as { nombre: string } | null)?.nombre ?? null })),
     variants: (vars.data ?? []).map(({ orden: _o, ...v }) => v),
     images: imgs.data ?? [],
   }
@@ -60,7 +60,7 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
     const slug = await uniqueSlug(slugify(p.nombre), async (s) => ((await c.from('products').select('id', { count: 'exact', head: true }).eq('slug', s)).count ?? 0) > 0)
     const { data, error } = await c
       .from('products')
-      .insert({ nombre: p.nombre, slug, category_id: categoryOf(p.category), descripcion: p.descripcion, peso_g: p.peso_g, precio: p.precio, descuento_pct: p.descuento_pct, activo: p.activo, nuevo: p.nuevo, destacado: p.destacado })
+      .insert({ nombre: p.nombre, slug, category_id: categoryOf(p.category), descripcion: p.descripcion, peso_g: p.peso_g, precio: p.precio, descuento_pct: p.descuento_pct, activo: p.activo, nuevo: p.nuevo, destacado: p.destacado, unidad: p.unidad, minimo: p.minimo, salto: p.salto })
       .select('id')
       .single()
     if (error || !data) {

@@ -104,6 +104,36 @@ describe('ProductDetail', () => {
     expect(screen.getByText('Domicilio en Valledupar · Recoge en tienda · Envíos a corregimientos')).toBeInTheDocument()
   })
 
+  describe('sold by weight', () => {
+    const pelo = () =>
+      product({ name: 'Pelo Pesado', unit: 'gramo', min: 100, step: 50, variants: [v({ finalPrice: 80, originalPrice: 80, stock: 2350 })] })
+
+    it('starts at 100 g, moves in 50 g steps and updates the price live', () => {
+      render(<ProductDetail p={pelo()} />)
+      expect(screen.getByLabelText('Cantidad')).toHaveTextContent('100 g')
+      expect(screen.getByRole('button', { name: /Agregar · \$8\.000/ })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Sumar uno' }))
+      expect(screen.getByLabelText('Cantidad')).toHaveTextContent('150 g')
+      expect(screen.getByRole('button', { name: /Agregar · \$12\.000/ })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Restar uno' })).toBeEnabled()
+      fireEvent.click(screen.getByRole('button', { name: 'Restar uno' }))
+      expect(screen.getByRole('button', { name: 'Restar uno' })).toBeDisabled()
+    })
+
+    it('shows the price per gram and the stock in grams', () => {
+      render(<ProductDetail p={pelo()} />)
+      expect(screen.getByText('$80 / g')).toBeInTheDocument()
+      expect(screen.getByText(/2\.350 g disponibles/)).toBeInTheDocument()
+    })
+
+    it('adds grams to the cart', () => {
+      render(<ProductDetail p={pelo()} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Sumar uno' }))
+      fireEvent.click(screen.getByRole('button', { name: /Agregar/ }))
+      expect(useCart.getState().lines[0]).toMatchObject({ qty: 150, unit: 'gramo', min: 100, step: 50, unitPrice: 80 })
+    })
+  })
+
   it('shows struck original price and discount sticker', () => {
     render(<ProductDetail p={product({ pct: 15, variants: [v({ finalPrice: 20800, originalPrice: 24500 })] })} />)
     expect(screen.getByText('$24.500').tagName).toBe('S')

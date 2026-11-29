@@ -62,6 +62,17 @@ describe('ProductCard', () => {
     expect(screen.getByRole('link', { name: 'Elegir color de Cabello Jumbo Premium' })).toHaveAttribute('href', '/producto/cabello-jumbo-premium')
   })
 
+  it('products sold by weight show the price of the minimum', () => {
+    render(<ProductCard p={summary({ name: 'Pelo Pesado', unit: 'gramo', min: 100, step: 50, price: { final: 80, original: 80, pct: 0, desde: false }, variants: [variant({ finalPrice: 80, stock: 2350 })] })} />)
+    expect(screen.getByText('$8.000 / 100 g')).toBeInTheDocument()
+  })
+
+  it('"+" on a weight product adds the minimum grams', () => {
+    render(<ProductCard p={summary({ name: 'Pelo Pesado', unit: 'gramo', min: 100, step: 50, price: { final: 80, original: 80, pct: 0, desde: false }, variants: [variant({ finalPrice: 80, stock: 2350 })] })} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar Pelo Pesado al carrito' }))
+    expect(useCart.getState().lines[0]).toMatchObject({ qty: 100, unit: 'gramo', min: 100, step: 50, unitPrice: 80, maxQty: 2350 })
+  })
+
   it('sold-out single variant cannot be added', () => {
     render(<ProductCard p={summary({ variants: [variant({ stock: 0 })] })} />)
     expect(screen.getByText('Agotado')).toBeInTheDocument()

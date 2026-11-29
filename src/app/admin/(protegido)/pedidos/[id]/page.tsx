@@ -4,6 +4,7 @@ import { OrderPanel } from '@/components/admin/OrderPanel'
 import { Card } from '@/components/admin/ui'
 import { requireAdmin } from '@/lib/admin/auth'
 import { formatCOP } from '@/lib/domain/money'
+import { formatQty, lineAmount, type Unit } from '@/lib/domain/units'
 import { whatsappUrl } from '@/lib/orders/message'
 
 const estados = { nuevo: 'Nuevo', confirmado: 'Confirmado', entregado: 'Entregado', cancelado: 'Cancelado' } as const
@@ -34,11 +35,11 @@ export default async function PedidoAdmin({ params }: PageProps<'/admin/pedidos/
               {o.order_items.map((i) => (
                 <li key={i.id} className="flex justify-between gap-3 py-2">
                   <span>
-                    {i.cantidad} × {i.nombre_snapshot}
+                    {formatQty(i.cantidad, i.unidad as Unit)} × {i.nombre_snapshot}
                     {i.color_snapshot && <span className="text-neutral-500"> · {i.color_snapshot}</span>}
                     {i.bajo_pedido && <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">Bajo pedido · {i.dias_entrega} días</span>}
                   </span>
-                  <span className="font-semibold">{formatCOP(i.precio_unitario * i.cantidad)}</span>
+                  <span className="font-semibold">{formatCOP(lineAmount(Number(i.precio_unitario), i.cantidad, i.unidad as Unit))}</span>
                 </li>
               ))}
             </ul>

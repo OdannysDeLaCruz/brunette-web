@@ -1,11 +1,14 @@
 import { roundToHundred } from './money'
 import { bogotaDate } from './time'
+import type { Unit } from './units'
 
 export type PricingProduct = {
   precio: number
   descuento_pct: number | null
   descuento_desde: string | null
   descuento_hasta: string | null
+  /** 'gramo': `precio` es por gramo y no se redondea (se redondea el total de la línea) */
+  unidad?: Unit
 }
 export type PricingVariant = { precio: number | null }
 export type Price = { final: number; original: number; pct: number }
@@ -23,7 +26,8 @@ export function activeDiscountPct(p: PricingProduct, now: Date): number {
 export function variantPrice(p: PricingProduct, v: PricingVariant, now: Date): Price {
   const original = v.precio ?? p.precio
   const pct = activeDiscountPct(p, now)
-  const final = pct > 0 ? roundToHundred(original * (1 - pct / 100)) : original
+  const discounted = original * (1 - pct / 100)
+  const final = pct <= 0 ? original : p.unidad === 'gramo' ? Math.round(discounted * 100) / 100 : roundToHundred(discounted)
   return { final, original, pct }
 }
 

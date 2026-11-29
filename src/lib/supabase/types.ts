@@ -81,14 +81,14 @@ export type Database = {
                   ]
                 },"order_items": {
                   Row: {
-                    "bajo_pedido": boolean,"cantidad": number,"cantidad_descontada": number,"color_snapshot": string | null,"dias_entrega": number | null,"id": string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id": string | null,"variant_id": string | null
+                    "bajo_pedido": boolean,"cantidad": number,"cantidad_descontada": number,"color_snapshot": string | null,"dias_entrega": number | null,"id": string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id": string | null,"unidad": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bajo_pedido"?: boolean,"cantidad": number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id"?: string | null,"variant_id"?: string | null
+                    "bajo_pedido"?: boolean,"cantidad": number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id"?: string | null,"unidad"?: string,"variant_id"?: string | null
                   }
                   Update: {
-                    "bajo_pedido"?: boolean,"cantidad"?: number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot"?: string,"order_id"?: string,"precio_unitario"?: number,"product_id"?: string | null,"variant_id"?: string | null
+                    "bajo_pedido"?: boolean,"cantidad"?: number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot"?: string,"order_id"?: string,"precio_unitario"?: number,"product_id"?: string | null,"unidad"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -173,14 +173,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"slug": string,"updated_at": string
+                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"minimo": number,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"salto": number,"slug": string,"unidad": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"slug": string,"updated_at"?: string
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"salto"?: number,"slug": string,"unidad"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"slug"?: string,"updated_at"?: string
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"salto"?: number,"slug"?: string,"unidad"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -230,11 +230,14 @@ isOneToOne: false
 "descuento_pct": number | null,
 "destacado": boolean,
 "id": string,
+"minimo": number,
 "nombre": string,
 "nuevo": boolean,
 "peso_g": number | null,
 "precio": number,
+"salto": number,
 "slug": string,
+"unidad": string,
 "updated_at": string
             }[]
                           SetofOptions: {

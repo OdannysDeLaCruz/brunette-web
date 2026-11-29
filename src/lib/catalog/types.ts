@@ -1,4 +1,5 @@
 import type { Price } from '@/lib/domain/pricing'
+import type { Unit } from '@/lib/domain/units'
 
 export type VariantSummary = {
   id: string
@@ -22,6 +23,10 @@ export type ProductSummary = {
   nuevo: boolean
   price: Price & { desde: boolean }
   variants: VariantSummary[]
+  /** venta por peso: precio y stock por gramo; cantidades con mínimo y salto */
+  unit?: Unit
+  min?: number
+  step?: number
 }
 
 export type DetailVariant = {
@@ -47,6 +52,9 @@ export type ProductDetailData = {
   pct: number
   /** false = variante única oculta: no se muestra selector */
   hasColors: boolean
+  unit?: Unit
+  min?: number
+  step?: number
   /** fotos generales (sin variante) */
   images: string[]
   variants: DetailVariant[]

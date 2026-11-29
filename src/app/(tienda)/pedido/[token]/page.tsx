@@ -8,6 +8,7 @@ import { Sticker } from '@/components/ui/Sticker'
 import { getStoreSettings } from '@/lib/catalog/settings'
 import { totalLabel } from '@/lib/domain/delivery'
 import { formatCOP } from '@/lib/domain/money'
+import { formatQty } from '@/lib/domain/units'
 import { whatsappUrl } from '@/lib/orders/message'
 import { fetchPublicOrder } from '@/lib/orders/public'
 import { createAdminSupabase } from '@/lib/supabase/admin'
@@ -49,7 +50,7 @@ async function Pedido({ params }: { params: PageProps<'/pedido/[token]'>['params
           {o.items.map((i, k) => (
             <li key={k} className="flex justify-between gap-3 py-2 text-sm">
               <span>
-                {i.qty} × {i.name}
+                {formatQty(i.qty, i.unit)} × {i.name}
                 {i.colorName && <span className="text-gris"> · {i.colorName}</span>}
                 {i.backorderDays && <span className="block text-xs font-bold text-[#b36b00]">Bajo pedido · llega en {i.backorderDays} días</span>}
               </span>

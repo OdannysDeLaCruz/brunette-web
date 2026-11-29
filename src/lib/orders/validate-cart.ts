@@ -1,5 +1,6 @@
 import { getAvailability, maxOrderQty } from '@/lib/domain/availability'
 import { variantPrice } from '@/lib/domain/pricing'
+import { UNIT_RULES, isValidQty, lineAmount, maxValidQty } from '@/lib/domain/units'
 import type { CartLineInput, CartProblem, PricedItem, VariantRow } from './types'
 
 export type ValidateResult = { ok: true; items: PricedItem[]; subtotal: number } | { ok: false; problems: CartProblem[] }
@@ -25,8 +26,14 @@ export function validateCart(lines: CartLineInput[], rows: VariantRow[], now: Da
       problems.push({ variantId: line.variantId, kind: 'not_found' })
       continue
     }
+    const rules = r.rules ?? UNIT_RULES
+    if (!isValidQty(line.qty, rules)) {
+      problems.push({ variantId: line.variantId, kind: 'invalid_qty' })
+      continue
+    }
     const availability = getAvailability(r)
-    const max = maxOrderQty(availability)
+    const rawMax = maxOrderQty(availability)
+    const max = rawMax == null ? null : maxValidQty(rawMax, rules)
     if (max === 0) {
       problems.push({ variantId: line.variantId, kind: 'sold_out' })
       continue
@@ -57,7 +64,8 @@ export function validateCart(lines: CartLineInput[], rows: VariantRow[], now: Da
       colorName: r.colorName,
       unitPrice: final,
       qty: line.qty,
-      lineTotal: final * line.qty,
+      unit: rules.unit,
+      lineTotal: lineAmount(final, line.qty, rules.unit),
       backorderDays: availability.kind === 'backorder' ? availability.days : null,
     })
   }

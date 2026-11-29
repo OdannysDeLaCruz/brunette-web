@@ -33,8 +33,12 @@ insert into public.products (nombre, slug, category_id, descripcion, peso_g, pre
    'Aceite puro para cuero cabelludo y cejas.', 60, 12900, null, null, false, false),
   ('Anillos para Trenzas', 'anillos-para-trenzas', (select id from categories where slug='accesorios'),
    'Set de 20 anillos y espirales para decorar trenzas.', 40, 9900, null, null, true, false),
+  ('Pelo Pesado', 'pelo-pesado', (select id from categories where slug='trenzas'),
+   'Cabello a granel que se vende por peso. Mínimo 100 g, en saltos de 50 g.', null, 80, null, null, true, true),
   ('Producto Retirado', 'producto-retirado', (select id from categories where slug='accesorios'),
    'Sin variantes activas: no debe aparecer en la tienda.', 10, 5000, null, null, false, false);
+
+update public.products set unidad = 'gramo', minimo = 100, salto = 50 where slug = 'pelo-pesado';
 
 -- IDs fijos: reiniciar la base local no deja cachés ni carritos con identificadores viejos
 update public.products set id = overlay(overlay(md5('product:' || slug) placing '4' from 13) placing '8' from 17)::uuid;
@@ -60,6 +64,8 @@ from (values
   ('gel-edge-control', null, null, null, null, null, 30, null, 1, true, true),
   ('mousse-para-trenzas', null, null, null, null, null, 14, null, 1, true, true),
   ('aceite-de-ricino', null, null, null, null, null, 20, null, 1, true, true),
+  ('pelo-pesado', 'Negro natural', '1B', '#1b1512', 'Negro', null, 2350, null, 1, false, true),
+  ('pelo-pesado', 'Miel', '27', '#c27f3d', 'Rubio', null, 0, 7, 2, false, true),
   ('anillos-para-trenzas', 'Dorado', null, '#d4a937', null, null, 25, null, 1, false, true),
   ('anillos-para-trenzas', 'Plateado', null, '#c0c0c8', null, null, 25, null, 2, false, true),
   ('producto-retirado', null, null, null, null, null, 4, null, 1, true, false)

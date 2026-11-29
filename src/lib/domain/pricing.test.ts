@@ -8,6 +8,11 @@ describe('pricing', () => {
   it('applies the active discount and rounds to the hundred', () => {
     expect(variantPrice(p, { precio: null }, now)).toEqual({ final: 20800, original: 24500, pct: 15 })
   })
+  it('does not round the price per gram (the line total is rounded instead)', () => {
+    const g = { precio: 80, descuento_pct: 15, descuento_desde: null, descuento_hasta: null, unidad: 'gramo' as const }
+    expect(variantPrice(g, { precio: null }, now)).toEqual({ final: 68, original: 80, pct: 15 })
+  })
+
   it('uses the variant own price when present', () => {
     expect(variantPrice({ ...p, descuento_pct: null }, { precio: 22000 }, now)).toEqual({ final: 22000, original: 22000, pct: 0 })
   })

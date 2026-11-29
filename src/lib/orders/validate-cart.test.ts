@@ -33,8 +33,8 @@ describe('validateCart', () => {
       ok: true,
       subtotal: 72600,
       items: [
-        { variantId: 'v1', productId: 'p1', name: 'Cabello Jumbo Premium', colorName: '1B', unitPrice: 18900, qty: 3, lineTotal: 56700, backorderDays: null },
-        { variantId: 'v2', productId: 'p2', name: 'Gel Edge Control', colorName: null, unitPrice: 15900, qty: 1, lineTotal: 15900, backorderDays: null },
+        { variantId: 'v1', productId: 'p1', name: 'Cabello Jumbo Premium', colorName: '1B', unitPrice: 18900, qty: 3, unit: 'unidad', lineTotal: 56700, backorderDays: null },
+        { variantId: 'v2', productId: 'p2', name: 'Gel Edge Control', colorName: null, unitPrice: 15900, qty: 1, unit: 'unidad', lineTotal: 15900, backorderDays: null },
       ],
     })
   })
@@ -89,6 +89,28 @@ describe('validateCart', () => {
     expect(validateCart([{ variantId: 'v1', qty: 2, expectedUnitPrice: 18900, expectedBackorder: true }], [row({ stock: 4 })], now)).toEqual({
       ok: false,
       problems: [{ variantId: 'v1', kind: 'availability_changed', backorderDays: null, maxQty: 4 }],
+    })
+  })
+
+  describe('sold by weight', () => {
+    const gram = (over: Partial<VariantRow> = {}) =>
+      row({ productName: 'Pelo Pesado', stock: 2350, product: { ...product, precio: 80, unidad: 'gramo' }, rules: { unit: 'gramo', min: 100, step: 50 }, ...over })
+    const line = (qty: number, price = 80) => [{ variantId: 'v1', qty, expectedUnitPrice: price, expectedBackorder: false }]
+
+    it('prices 150 g at $12.000', () => {
+      const r = validateCart(line(150), [gram()], now)
+      expect(r).toMatchObject({ ok: true, subtotal: 12000 })
+      if (r.ok) expect(r.items[0]).toMatchObject({ qty: 150, unit: 'gramo', unitPrice: 80, lineTotal: 12000 })
+    })
+    it('rejects quantities off the 50 g steps or under 100 g', () => {
+      expect(validateCart(line(120), [gram()], now)).toEqual({ ok: false, problems: [{ variantId: 'v1', kind: 'invalid_qty' }] })
+      expect(validateCart(line(50), [gram()], now)).toEqual({ ok: false, problems: [{ variantId: 'v1', kind: 'invalid_qty' }] })
+    })
+    it('caps at the biggest valid quantity in stock', () => {
+      expect(validateCart(line(2400), [gram({ stock: 2330 })], now)).toEqual({ ok: false, problems: [{ variantId: 'v1', kind: 'exceeds_stock', maxQty: 2300 }] })
+    })
+    it('less than the minimum in stock is sold out', () => {
+      expect(validateCart(line(100), [gram({ stock: 90 })], now)).toEqual({ ok: false, problems: [{ variantId: 'v1', kind: 'sold_out' }] })
     })
   })
 

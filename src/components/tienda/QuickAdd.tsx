@@ -28,9 +28,12 @@ export function QuickAdd({ p }: { p: ProductSummary }) {
             imageUrl: p.imageUrl,
             unitPrice: v.finalPrice,
             maxQty: maxOrderQty(availability),
+            unit: p.unit ?? 'unidad',
+            min: p.min ?? 1,
+            step: p.step ?? 1,
             backorderDays: availability.kind === 'backorder' ? availability.days : null,
           },
-          1,
+          p.min ?? 1,
         )
         setFlash(r.added > 0 ? 'ok' : 'max')
         addedToast(p.name, r.added)

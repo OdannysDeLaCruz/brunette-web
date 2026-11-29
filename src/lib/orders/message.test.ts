@@ -54,6 +54,11 @@ describe('buildWhatsAppMessage', () => {
     expect(m).toContain('• 3 × Cabello Jumbo Premium — 1B — $56.700 (bajo pedido, llega en 5 días)')
   })
 
+  it('shows grams for products sold by weight', () => {
+    const m = buildWhatsAppMessage({ ...order, items: [{ variantId: 'v9', productId: 'p9', name: 'Pelo Pesado', colorName: '1B', unitPrice: 80, qty: 150, unit: 'gramo', lineTotal: 12000, backorderDays: null }] })
+    expect(m).toContain('• 150 g × Pelo Pesado — 1B — $12.000')
+  })
+
   it('free delivery is stated', () => {
     expect(buildWhatsAppMessage({ ...order, freeDelivery: true })).toContain('Entrega: Domicilio en Valledupar (¡gratis!)')
   })

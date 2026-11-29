@@ -7,6 +7,7 @@ import { TrashIcon } from '@/components/ui/icons'
 import { createOrder } from '@/app/actions/create-order'
 import { useCart } from '@/lib/cart/store'
 import { formatCOP } from '@/lib/domain/money'
+import { formatQty, lineAmount } from '@/lib/domain/units'
 import { useHydrated } from '@/lib/use-hydrated'
 import { CheckoutForm, type CheckoutStore } from './CheckoutForm'
 import { FreeDeliveryBar } from './FreeDeliveryBar'
@@ -56,6 +57,7 @@ export function CartView({ store }: { store: CheckoutStore }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold">{l.name}</p>
                   {l.colorName && <p className="text-xs text-gris">Color {l.colorName}</p>}
+                  {l.unit === 'gramo' && <p className="text-xs text-gris">{formatCOP(l.unitPrice)} / g</p>}
                   {l.backorderDays && <p className="text-xs font-bold text-[#b36b00]">Bajo pedido · llega en {l.backorderDays} días</p>}
                 </div>
                 <button type="button" aria-label={`Quitar ${l.name}`} onClick={() => removeLine(l.variantId)} className="p-1 text-gris">
@@ -63,10 +65,10 @@ export function CartView({ store }: { store: CheckoutStore }) {
                 </button>
               </div>
               <div className="mt-auto flex items-end justify-between pt-2">
-                <QtyStepper size="sm" value={l.qty} max={l.maxQty} onChange={(n) => setQty(l.variantId, n)} />
-                <span className="font-display text-base font-bold">{formatCOP(l.unitPrice * l.qty)}</span>
+                <QtyStepper size="sm" value={l.qty} max={l.maxQty} min={l.min ?? 1} step={l.step ?? 1} unit={l.unit ?? 'unidad'} onChange={(n) => setQty(l.variantId, n)} />
+                <span className="font-display text-base font-bold">{formatCOP(lineAmount(l.unitPrice, l.qty, l.unit ?? 'unidad'))}</span>
               </div>
-              {l.maxQty != null && l.qty >= l.maxQty && <p className="mt-1 text-xs font-bold text-fucsia">Solo quedan {l.maxQty}</p>}
+              {l.maxQty != null && l.qty >= l.maxQty && <p className="mt-1 text-xs font-bold text-fucsia">Solo quedan {formatQty(l.maxQty, l.unit ?? 'unidad')}</p>}
             </div>
           </li>
         ))}

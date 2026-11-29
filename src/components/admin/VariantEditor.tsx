@@ -26,7 +26,7 @@ export function VariantEditor({ value, onChange, familias }: { value: VariantFor
               <th className="pb-2">Nombre del color</th>
               <th className="pb-2">Familia</th>
               <th className="pb-2">Precio propio</th>
-              <th className="pb-2">Stock</th>
+              <th className="pb-2">Stock (unid. o g)</th>
               <th className="pb-2">Días si no hay</th>
               <th className="pb-2">Activo</th>
               <th />

@@ -1,5 +1,6 @@
 import type { DeliveryType } from '@/lib/domain/delivery'
 import type { PricingProduct, PricingVariant } from '@/lib/domain/pricing'
+import type { QtyRules, Unit } from '@/lib/domain/units'
 
 export type CartLineInput = { variantId: string; qty: number; expectedUnitPrice: number; expectedBackorder: boolean }
 
@@ -13,9 +14,11 @@ export type VariantRow = {
   dias_entrega: number | null
   product: PricingProduct
   variant: PricingVariant
+  /** venta por peso: mínimo y salto; por defecto 1 unidad */
+  rules?: QtyRules
 }
 
-export type CartProblemKind = 'not_found' | 'inactive' | 'sold_out' | 'exceeds_stock' | 'price_changed' | 'availability_changed'
+export type CartProblemKind = 'not_found' | 'inactive' | 'sold_out' | 'exceeds_stock' | 'price_changed' | 'availability_changed' | 'invalid_qty'
 export type CartProblem = { variantId: string; kind: CartProblemKind; maxQty?: number; newPrice?: number; backorderDays?: number | null }
 
 export type PricedItem = {
@@ -25,6 +28,8 @@ export type PricedItem = {
   colorName: string | null
   unitPrice: number
   qty: number
+  /** 'gramo' si se vende por peso (qty en gramos) */
+  unit?: Unit
   lineTotal: number
   backorderDays: number | null
 }

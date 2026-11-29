@@ -33,6 +33,9 @@ export function exportCsv(c: ExistingCatalog): string {
         yn(p.nuevo),
         yn(p.destacado),
         imgs.join('|'),
+        p.unidad,
+        s(p.minimo),
+        s(p.salto),
       ]
     })
   return Papa.unparse({ fields: [...CSV_COLUMNS], data: rows })

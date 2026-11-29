@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { activeDiscountPct, cardPrice, variantPrice } from '@/lib/domain/pricing'
 import { bogotaDate } from '@/lib/domain/time'
+import type { Unit } from '@/lib/domain/units'
 import type { Database } from '@/lib/supabase/types'
 import { variantLabel } from './color'
 import type { CatalogFilter, HomeData, ProductDetailData, ProductSummary } from './types'
@@ -8,7 +9,7 @@ import type { CatalogFilter, HomeData, ProductDetailData, ProductSummary } from 
 type Client = SupabaseClient<Database>
 
 export const PRODUCT_SELECT =
-  'id, nombre, slug, nuevo, destacado, precio, descuento_pct, descuento_desde, descuento_hasta, created_at, category_id, categories(nombre, slug), product_variants(id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, orden, activa, oculta), product_images(url, orden, variant_id)'
+  'id, nombre, slug, nuevo, destacado, precio, descuento_pct, descuento_desde, descuento_hasta, unidad, minimo, salto, created_at, category_id, categories(nombre, slug), product_variants(id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, orden, activa, oculta), product_images(url, orden, variant_id)'
 
 type Row = {
   id: string
@@ -20,6 +21,9 @@ type Row = {
   descuento_pct: number | null
   descuento_desde: string | null
   descuento_hasta: string | null
+  unidad: Unit
+  minimo: number
+  salto: number
   created_at: string
   category_id: string | null
   categories: { nombre: string; slug: string } | null
@@ -44,7 +48,7 @@ type Ranked = { summary: ProductSummary; destacado: boolean; createdAt: string }
 function toSummary(r: Row, now: Date): Ranked | null {
   const variants = r.product_variants.filter((v) => v.activa).sort((a, b) => a.orden - b.orden)
   if (!variants.length) return null
-  const pricing = { precio: r.precio, descuento_pct: r.descuento_pct, descuento_desde: r.descuento_desde, descuento_hasta: r.descuento_hasta }
+  const pricing = { precio: r.precio, descuento_pct: r.descuento_pct, descuento_desde: r.descuento_desde, descuento_hasta: r.descuento_hasta, unidad: r.unidad }
   const images = [...r.product_images].sort((a, b) => a.orden - b.orden)
   return {
     destacado: r.destacado,
@@ -57,6 +61,9 @@ function toSummary(r: Row, now: Date): Ranked | null {
       categorySlug: r.categories?.slug ?? null,
       imageUrl: images[0]?.url ?? null,
       nuevo: r.nuevo,
+      unit: r.unidad,
+      min: r.minimo,
+      step: r.salto,
       price: cardPrice(pricing, variants, now),
       variants: variants.map((v) => ({
         id: v.id,
@@ -145,7 +152,7 @@ export async function fetchProductDetail(
   const variants = r.product_variants.filter((v) => v.activa).sort((a, b) => a.orden - b.orden)
   if (!variants.length) return null
 
-  const pricing = { precio: r.precio, descuento_pct: r.descuento_pct, descuento_desde: r.descuento_desde, descuento_hasta: r.descuento_hasta }
+  const pricing = { precio: r.precio, descuento_pct: r.descuento_pct, descuento_desde: r.descuento_desde, descuento_hasta: r.descuento_hasta, unidad: r.unidad }
   const images = [...r.product_images].sort((a, b) => a.orden - b.orden)
   const general = images.filter((i) => !i.variant_id).map((i) => i.url)
 
@@ -170,6 +177,9 @@ export async function fetchProductDetail(
     peso_g: r.peso_g,
     pct: activeDiscountPct(pricing, now),
     hasColors: !(variants.length === 1 && variants[0].oculta),
+    unit: r.unidad,
+    min: r.minimo,
+    step: r.salto,
     images: general,
     variants: variants.map((v) => {
       const price = variantPrice(pricing, v, now)

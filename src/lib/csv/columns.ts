@@ -19,6 +19,10 @@ export const CSV_COLUMNS = [
   'nuevo',
   'destacado',
   'imagenes',
+  // venta por peso (al final, para que archivos viejos sigan funcionando)
+  'unidad',
+  'minimo',
+  'salto',
 ] as const
 
 export type CsvRow = {
@@ -43,6 +47,9 @@ export type CsvRow = {
   nuevo: boolean | null
   destacado: boolean | null
   imagenes: string[]
+  unidad: 'unidad' | 'gramo' | null
+  minimo: number | null
+  salto: number | null
 }
 
 export type RowError = { row: number; message: string }

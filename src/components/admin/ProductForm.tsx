@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { saveProduct } from '@/app/admin/(protegido)/productos/actions'
 import type { ProductFormData } from '@/lib/admin/products'
+import { formatCOP } from '@/lib/domain/money'
 import { Button, Card, Field, Input, Select, Textarea, numOrNull } from './ui'
 import { VariantEditor } from './VariantEditor'
 
@@ -19,6 +20,9 @@ export const emptyProduct: ProductFormData = {
   nuevo: true,
   destacado: false,
   activo: true,
+  unidad: 'unidad',
+  minimo: 1,
+  salto: 1,
   hasColors: true,
   stock: 0,
   dias_entrega: null,
@@ -70,7 +74,7 @@ export function ProductForm({ initial, categories, familias }: { initial: Produc
               ))}
             </Select>
           </Field>
-          <Field label="Precio (COP)" error={errors.precio}>
+          <Field label={d.unidad === 'gramo' ? 'Precio por gramo (COP)' : 'Precio (COP)'} error={errors.precio} hint={d.unidad === 'gramo' ? `100 g = ${formatCOP(d.precio * 100)}` : undefined}>
             <Input type="number" min={0} value={d.precio} onChange={(e) => set({ precio: Number(e.target.value || 0) })} />
           </Field>
           <Field label="Peso (gramos)" error={errors.peso_g}>
@@ -93,6 +97,34 @@ export function ProductForm({ initial, categories, familias }: { initial: Produc
             <input type="checkbox" checked={d.destacado} onChange={(e) => set({ destacado: e.target.checked })} /> Destacado (“Lo que está pegando”)
           </label>
         </div>
+      </Card>
+
+      <Card
+        title="Venta por peso"
+        actions={
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={d.unidad === 'gramo'}
+              onChange={(e) => set(e.target.checked ? { unidad: 'gramo', minimo: 100, salto: 50 } : { unidad: 'unidad', minimo: 1, salto: 1 })}
+            />
+            Se vende por peso (gramos)
+          </label>
+        }
+      >
+        {d.unidad === 'gramo' ? (
+          <div className="grid max-w-md gap-4 sm:grid-cols-2">
+            <Field label="Mínimo (g)" error={errors.minimo}>
+              <Input type="number" min={1} value={d.minimo ?? 100} onChange={(e) => set({ minimo: Number(e.target.value || 0) })} />
+            </Field>
+            <Field label="Salto (g)" error={errors.salto}>
+              <Input type="number" min={1} value={d.salto ?? 50} onChange={(e) => set({ salto: Number(e.target.value || 0) })} />
+            </Field>
+            <p className="text-xs text-neutral-500 sm:col-span-2">El precio de arriba es por gramo y el stock se lleva en gramos.</p>
+          </div>
+        ) : (
+          <p className="text-sm text-neutral-500">Se vende por unidades.</p>
+        )}
       </Card>
 
       <Card title="Descuento">
@@ -124,7 +156,7 @@ export function ProductForm({ initial, categories, familias }: { initial: Produc
           </>
         ) : (
           <div className="grid max-w-md gap-4 sm:grid-cols-2">
-            <Field label="Stock" error={errors.stock}>
+            <Field label={d.unidad === 'gramo' ? 'Stock (gramos)' : 'Stock'} error={errors.stock}>
               <Input type="number" min={0} value={d.stock} onChange={(e) => set({ stock: Number(e.target.value || 0) })} />
             </Field>
             <Field label="Días si no hay stock" hint="Vacío = Agotado">

@@ -3,6 +3,7 @@ import { Sticker } from '@/components/ui/Sticker'
 import type { ProductSummary } from '@/lib/catalog/types'
 import { getAvailability } from '@/lib/domain/availability'
 import { formatCOP } from '@/lib/domain/money'
+import { lineAmount } from '@/lib/domain/units'
 import { ProductImage } from './ProductImage'
 import { QuickAdd } from './QuickAdd'
 
@@ -20,6 +21,10 @@ export function ProductCard({ p }: { p: ProductSummary }) {
   const soldOut = p.variants.every((v) => getAvailability(v).kind === 'sold_out')
   const swatches = p.variants.filter((v) => v.swatchHex && v.label)
   const eta = etaOf(p)
+  const byWeight = p.unit === 'gramo'
+  const min = p.min ?? 1
+  // por peso se muestra el precio del mínimo: "$8.000 / 100 g"
+  const shown = (n: number) => (byWeight ? `${formatCOP(lineAmount(n, min, 'gramo'))} / ${min} g` : formatCOP(n))
 
   return (
     <article className="flex flex-col">
@@ -56,8 +61,8 @@ export function ProductCard({ p }: { p: ProductSummary }) {
 
       <div className="px-0.5 pt-2">
         <div className="flex items-baseline gap-1.5">
-          <span className="text-[15px] font-bold tracking-tight">{p.price.desde ? `desde ${formatCOP(p.price.final)}` : formatCOP(p.price.final)}</span>
-          {p.price.pct > 0 && <s className="text-[11px] text-gris">{formatCOP(p.price.original)}</s>}
+          <span className="text-[15px] font-bold tracking-tight">{p.price.desde ? `desde ${shown(p.price.final)}` : shown(p.price.final)}</span>
+          {p.price.pct > 0 && <s className="text-[11px] text-gris">{byWeight ? formatCOP(lineAmount(p.price.original, min, 'gramo')) : formatCOP(p.price.original)}</s>}
         </div>
         <Link href={href} className="mt-0.5 line-clamp-2 text-[12.5px] leading-tight text-tinta/70">
           {p.name}
