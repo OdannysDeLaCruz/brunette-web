@@ -9,6 +9,7 @@ import type { ProductDetailData } from '@/lib/catalog/types'
 import { availabilityLabel, getAvailability, maxOrderQty } from '@/lib/domain/availability'
 import { formatCOP } from '@/lib/domain/money'
 import { Gallery } from './Gallery'
+import { addedToast } from './Toaster'
 import { QtyStepper } from './QtyStepper'
 import { VariantPicker } from './VariantPicker'
 
@@ -19,7 +20,6 @@ export function ProductDetail({ p }: { p: ProductDetailData }) {
   const [variantId, setVariantId] = useState(firstAvailable.id)
   const [qty, setQty] = useState(1)
   const [expanded, setExpanded] = useState(false)
-  const [added, setAdded] = useState<null | 'ok' | 'max'>(null)
   const addLine = useCart((s) => s.addLine)
 
   const v = p.variants.find((x) => x.id === variantId) ?? firstAvailable
@@ -33,7 +33,6 @@ export function ProductDetail({ p }: { p: ProductDetailData }) {
   const choose = (id: string) => {
     setVariantId(id)
     setQty(1)
-    setAdded(null)
   }
 
   const add = () => {
@@ -51,7 +50,7 @@ export function ProductDetail({ p }: { p: ProductDetailData }) {
       },
       qty,
     )
-    setAdded(r.added > 0 ? 'ok' : 'max')
+    addedToast(p.name + (p.hasColors && v.label ? ` · ${v.label}` : ''), r.added)
   }
 
   const availTone = availability.kind === 'in_stock' ? 'text-exito' : availability.kind === 'backorder' ? 'text-[#c27a00]' : 'text-gris'
@@ -115,15 +114,6 @@ export function ProductDetail({ p }: { p: ProductDetailData }) {
 
         <p className="rounded-xl bg-menta px-3 py-2 text-xs font-semibold text-exito">Domicilio en Valledupar · Recoge en tienda · Envíos a corregimientos</p>
 
-        {added && (
-          <p className={`rounded-xl px-3 py-2 text-sm font-semibold ${added === 'ok' ? 'bg-lila text-fucsia' : 'bg-suave text-tinta'}`}>
-            {added === 'ok' ? (
-              <Link href="/carrito">✓ Agregado al carrito · Ver carrito →</Link>
-            ) : (
-              'Ya tienes todo el stock disponible en tu carrito'
-            )}
-          </p>
-        )}
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.04] bg-white/95 px-4 pb-5 pt-3 shadow-[0_-6px_24px_rgba(17,17,17,.06)] backdrop-blur">
