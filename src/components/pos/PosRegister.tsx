@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PosProduct, PosVariant } from '@/lib/pos/search'
 import { buildSalePayload, saleErrorMessage, saleTotal, validateSaleLocally, type SalePayload } from '@/lib/pos/sale'
 import { usePosSale } from '@/lib/pos/store'
@@ -34,6 +34,11 @@ export function PosRegister({ rol, cap, tienda = 'Tienda', quick, today, search,
   const [receipt, setReceipt] = useState<{ sale: SaleResult; vuelta: number | null } | null>(null)
   const [voided, setVoided] = useState<Set<string>>(new Set())
   const key = useRef<string | null>(null)
+
+  // la llave solo se reusa para reintentar la MISMA venta; si cambia algo, es otra venta
+  useEffect(() => {
+    key.current = null
+  }, [s.lines, s.tipo, s.medio])
 
   const total = saleTotal(s.lines)
   const problems = validateSaleLocally(s.lines, rol, cap)

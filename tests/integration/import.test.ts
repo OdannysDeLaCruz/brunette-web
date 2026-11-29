@@ -100,7 +100,9 @@ describe('applyImport with costs', () => {
     const cat = await loadCatalog(c)
     const again = planImport(parseCsv(exportCsv(cat)).rows, cat)
     expect(again).toMatchObject({ productUpdates: [], variantUpdates: [], costChanges: [], errors: [] })
-    expect(cat.products.find((p) => p.nombre === 'Cabello Jumbo Premium')).toMatchObject({ precio_peinadora: 15000, precio_mayorista: 13500 })
+    // por slug: otra prueba crea un producto con el mismo nombre
+    const { data: seeded } = await c.from('products').select('id').eq('slug', 'cabello-jumbo-premium').single()
+    expect(cat.products.find((p) => p.id === seeded!.id)).toMatchObject({ precio_peinadora: 15000, precio_mayorista: 13500 })
   })
 })
 

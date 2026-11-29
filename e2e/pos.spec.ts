@@ -16,6 +16,8 @@ test.beforeAll(async () => {
   const { data, error } = await service.auth.admin.createUser({ email, password, email_confirm: true })
   if (error) throw error
   await service.from('staff').insert({ user_id: data.user.id, nombre: 'Vendedora E2E', rol: 'vendedor' })
+  // las pruebas de integración dejan productos con el mismo nombre que el del seed: se ocultan para que la búsqueda sea única
+  await service.from('products').update({ activo: false }).eq('nombre', 'Cabello Jumbo Premium').neq('slug', 'cabello-jumbo-premium')
   // una sola caja abierta en toda la base: se cierra cualquiera que haya quedado
   await service.from('cash_sessions').update({ cerrada_at: new Date().toISOString(), nota: 'cerrada por e2e' }).is('cerrada_at', null)
 })

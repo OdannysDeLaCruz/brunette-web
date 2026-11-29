@@ -382,7 +382,7 @@ isOneToOne: true
           Views: {
             "sales_lines_v": {
                   Row: {
-                    "canal": string | null,"cantidad": number | null,"color": string | null,"costo": number | null,"descuento": number | null,"fecha": string | null,"fuera_de_caja": boolean | null,"ganancia": number | null,"medio_pago": string | null,"momento": string | null,"numero": string | null,"precio_lista": number | null,"precio_unitario": number | null,"product_id": string | null,"producto": string | null,"ref_id": string | null,"tipo_cliente": string | null,"total": number | null,"unidad": string | null,"variant_id": string | null,"vendedora": string | null
+                    "canal": string | null,"cantidad": number | null,"color": string | null,"costo": number | null,"descuento": number | null,"fecha": string | null,"fuera_de_caja": boolean | null,"ganancia": number | null,"line_id": string | null,"medio_pago": string | null,"momento": string | null,"numero": string | null,"precio_lista": number | null,"precio_unitario": number | null,"product_id": string | null,"producto": string | null,"ref_id": string | null,"tipo_cliente": string | null,"total": number | null,"unidad": string | null,"variant_id": string | null,"vendedora": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -480,6 +480,7 @@ isOneToOne: true
 "fecha": string | null,
 "fuera_de_caja": boolean | null,
 "ganancia": number | null,
+"line_id": string | null,
 "medio_pago": string | null,
 "momento": string | null,
 "numero": string | null,
@@ -510,6 +511,7 @@ isOneToOne: true
 "fecha": string | null,
 "fuera_de_caja": boolean | null,
 "ganancia": number | null,
+"line_id": string | null,
 "medio_pago": string | null,
 "momento": string | null,
 "numero": string | null,

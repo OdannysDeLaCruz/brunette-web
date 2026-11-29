@@ -131,6 +131,29 @@ describe('PosRegister', () => {
     expect(admin.voidSale).toHaveBeenCalledWith('s1', 'se equivocó')
     expect(seller.voidSale).not.toHaveBeenCalled()
   })
+  it('after a lost connection, a different sale gets a new idempotency key', async () => {
+    const createSale = vi.fn().mockRejectedValueOnce(new Error('network'))
+    setup({ createSale })
+    addJumbo1B()
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Cobrar/ })))
+    expect(screen.getByText(/Sin conexión/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Vaciar' }))
+    fireEvent.click(screen.getByRole('button', { name: /Pelo Pesado/ }))
+    createSale.mockResolvedValueOnce({ ok: false, error: 'no_open_cash' })
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Cobrar/ })))
+    const keys = createSale.mock.calls.map((c) => c[0].idempotency_key)
+    expect(keys).toHaveLength(2)
+    expect(keys[0]).not.toBe(keys[1])
+  })
+
+  it('retrying the same sale after a lost connection keeps the key (no double charge)', async () => {
+    const createSale = vi.fn().mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({ ok: false, error: 'no_open_cash' })
+    setup({ createSale })
+    addJumbo1B()
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Cobrar/ })))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Cobrar/ })))
+    expect(createSale.mock.calls[0][0].idempotency_key).toBe(createSale.mock.calls[1][0].idempotency_key)
+  })
 })
 
 describe('NoCash', () => {

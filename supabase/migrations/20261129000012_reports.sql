@@ -22,15 +22,16 @@ select
   i.costo_total as costo,
   i.total - i.costo_total as ganancia,
   greatest(public.line_total(i.precio_lista, i.cantidad, i.unidad) - i.total, 0) as descuento,
-  st.nombre as vendedora
+  st.nombre as vendedora,
+  i.id as line_id
 from public.sales s
 join public.sale_items i on i.sale_id = s.id
 left join public.staff st on st.user_id = s.user_id
 where not s.anulada
 union all
 select
-  (o.entregado_at at time zone 'America/Bogota')::date,
-  o.entregado_at,
+  (coalesce(o.entregado_at, o.updated_at) at time zone 'America/Bogota')::date,
+  coalesce(o.entregado_at, o.updated_at),
   'online',
   'publico',
   coalesce(o.medio_pago, 'desconocido'),
@@ -49,10 +50,11 @@ select
   round(oi.cantidad * oi.costo_unitario)::int,
   public.line_total(oi.precio_unitario, oi.cantidad, oi.unidad) - round(oi.cantidad * oi.costo_unitario)::int,
   0,
-  null
+  null,
+  oi.id
 from public.orders o
 join public.order_items oi on oi.order_id = o.id
-where o.estado = 'entregado' and o.entregado_at is not null;
+where o.estado = 'entregado';
 
 revoke all on public.sales_lines_v from anon;
 grant select on public.sales_lines_v to authenticated;
@@ -160,7 +162,7 @@ returns setof public.sales_lines_v
 language plpgsql stable security definer set search_path = public as $$
 begin
   perform public.require_admin();
-  return query select * from public.report_lines(p_desde, p_hasta, p_canal, p_tipo) order by momento;
+  return query select * from public.report_lines(p_desde, p_hasta, p_canal, p_tipo) order by momento, line_id;
 end $$;
 
 revoke execute on function public.report_summary(date, date, text, text) from public, anon;

@@ -9,6 +9,9 @@ create index orders_entregado_idx on public.orders(entregado_at) where estado = 
 
 alter table public.order_items add column costo_unitario numeric(14,4);
 
+-- Pedidos entregados antes de esta versión: sin medio de pago ni costo; su fecha de entrega es la última actualización
+update public.orders set entregado_at = updated_at where estado = 'entregado' and entregado_at is null;
+
 drop function public.set_order_status(uuid, public.order_status, boolean);
 
 create or replace function public.set_order_status(
@@ -47,7 +50,10 @@ begin
     return jsonb_build_object('ok', false, 'error', 'payment_required', 'shortages', '[]'::jsonb);
   end if;
 
-  -- bloquear variantes en orden fijo (como el POS)
+  -- mismo orden de bloqueo que el POS: primero la caja (solo al entregar), luego las variantes por id
+  if p_status = 'entregado' then
+    v_session := public.open_cash_session(true);
+  end if;
   perform 1 from public.product_variants v
     where v.id in (select variant_id from public.order_items where order_id = p_order and variant_id is not null)
     order by v.id for update;
@@ -130,7 +136,6 @@ begin
       where id = r.id;
     end loop;
 
-    v_session := public.open_cash_session(true);
     update public.orders set medio_pago = p_medio_pago, entregado_at = now(), cash_session_id = v_session where id = p_order;
   end if;
 

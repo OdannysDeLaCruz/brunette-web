@@ -119,10 +119,16 @@ export async function fetchReport(client: SupabaseClient, f: ReportFilter) {
   }
 }
 
+/** El API devuelve como máximo 1.000 filas por llamada: se pide por páginas hasta traerlas todas. */
 export async function fetchExportLines(client: SupabaseClient, f: ReportFilter): Promise<ExportLine[]> {
-  const { data, error } = await client.rpc('report_export_lines', args(f))
-  if (error) throw error
-  return (data ?? []) as ExportLine[]
+  const PAGE = 1000
+  const out: ExportLine[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client.rpc('report_export_lines', args(f)).range(from, from + PAGE - 1)
+    if (error) throw error
+    out.push(...((data ?? []) as ExportLine[]))
+    if (!data || data.length < PAGE) return out
+  }
 }
 
 /** Lee los filtros desde la URL (con valores por defecto seguros). */
