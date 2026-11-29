@@ -36,8 +36,11 @@ insert into public.products (nombre, slug, category_id, descripcion, peso_g, pre
   ('Producto Retirado', 'producto-retirado', (select id from categories where slug='accesorios'),
    'Sin variantes activas: no debe aparecer en la tienda.', 10, 5000, null, null, false, false);
 
-insert into public.product_variants (product_id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, orden, oculta, activa)
-select p.id, v.nombre_color, v.codigo_color, v.hex, v.familia, v.precio, v.stock, v.dias, v.orden, v.oculta, v.activa
+-- IDs fijos: reiniciar la base local no deja cachés ni carritos con identificadores viejos
+update public.products set id = overlay(overlay(md5('product:' || slug) placing '4' from 13) placing '8' from 17)::uuid;
+
+insert into public.product_variants (id, product_id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, orden, oculta, activa)
+select overlay(overlay(md5('variant:' || v.slug || ':' || v.orden) placing '4' from 13) placing '8' from 17)::uuid, p.id, v.nombre_color, v.codigo_color, v.hex, v.familia, v.precio, v.stock, v.dias, v.orden, v.oculta, v.activa
 from (values
   ('cabello-jumbo-premium', 'Negro natural', '1B', '#1b1512', 'Negro', null::int, 40, null::int, 1, false, true),
   ('cabello-jumbo-premium', 'Miel', '27', '#c27f3d', 'Rubio', 22000, 12, null, 2, false, true),

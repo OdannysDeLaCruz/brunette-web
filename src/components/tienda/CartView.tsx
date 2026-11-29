@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { TrashIcon } from '@/components/ui/icons'
 import { createOrder } from '@/app/actions/create-order'
 import { useCart } from '@/lib/cart/store'
@@ -19,17 +20,25 @@ export function CartView({ store }: { store: CheckoutStore }) {
   const lines = useCart((s) => s.lines)
   const setQty = useCart((s) => s.setQty)
   const removeLine = useCart((s) => s.removeLine)
+  const [notice, setNotice] = useState<string | null>(null)
 
   if (!hydrated) return <div className="h-64 animate-pulse" />
 
   if (!lines.length) {
     return (
-      <div className="mx-4 mt-6 rounded-pop-lg border-2 border-dashed border-tinta/30 p-10 text-center">
+      <div className="mx-4 mt-6 space-y-4">
+        {notice && (
+          <p role="alert" className="rounded-pop border-2 border-fucsia bg-rosa p-3 text-sm font-semibold">
+            {notice}
+          </p>
+        )}
+      <div className="rounded-pop-lg border-2 border-dashed border-tinta/30 p-10 text-center">
         <p className="font-display text-2xl font-extrabold">Tu carrito está vacío</p>
         <p className="mt-1 text-sm text-gris">Agrega lo que te recomendaron y pide por WhatsApp.</p>
         <Link href="/" className="mt-5 inline-block rounded-pop bg-fucsia px-5 py-3 font-display font-extrabold text-white">
           Ver productos
         </Link>
+      </div>
       </div>
     )
   }
@@ -68,6 +77,7 @@ export function CartView({ store }: { store: CheckoutStore }) {
       <CheckoutForm
         store={store}
         submit={createOrder}
+        onNotice={setNotice}
         onSuccess={(r) => {
           sessionStorage.setItem(waKey(r.token), r.whatsappUrl)
           router.replace(`/pedido/${r.token}`)

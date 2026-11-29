@@ -82,6 +82,20 @@ describe('CheckoutForm', () => {
     expect(screen.getByText(/Actualizamos tu carrito/)).toBeInTheDocument()
   })
 
+  it('reports the correction to the parent even when every line is removed', async () => {
+    let resolve!: (r: CreateOrderResult) => void
+    const submit = vi.fn(() => new Promise<CreateOrderResult>((r) => (resolve = r)))
+    const onNotice = vi.fn()
+    render(<CheckoutForm store={store} submit={submit} onSuccess={vi.fn()} onNotice={onNotice} />)
+    fireEvent.click(screen.getByRole('radio', { name: /Recoger en tienda/ }))
+    fill()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Pedir por WhatsApp/ }))
+    await act(async () => resolve({ ok: false, problems: [{ variantId: 'v1', kind: 'not_found' }] }))
+    expect(useCart.getState().lines).toHaveLength(0)
+    expect(onNotice).toHaveBeenCalledWith('Algunos productos de tu carrito ya no están disponibles y los quitamos. Revisa antes de pedir.')
+  })
+
   it('shows field errors returned by the server', async () => {
     const { finish } = setup({ ok: false, fieldErrors: { celular: 'Escribe un celular válido de 10 dígitos (ej. 300 123 4567).' } })
     fireEvent.click(screen.getByRole('radio', { name: /Recoger en tienda/ }))

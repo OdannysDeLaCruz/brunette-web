@@ -39,10 +39,12 @@ export function CheckoutForm({
   store,
   submit,
   onSuccess,
+  onNotice,
 }: {
   store: CheckoutStore
   submit: (input: CreateOrderInput) => Promise<CreateOrderResult>
   onSuccess: (r: Success) => void
+  onNotice?: (msg: string) => void
 }) {
   const lines = useCart((s) => s.lines)
   const clear = useCart((s) => s.clear)
@@ -87,8 +89,14 @@ export function CheckoutForm({
         return
       }
       if (r.problems?.length) {
+        const removed = r.problems.some((p) => p.kind === 'not_found' || p.kind === 'inactive' || p.kind === 'sold_out')
+        const msg = removed
+          ? 'Algunos productos de tu carrito ya no están disponibles y los quitamos. Revisa antes de pedir.'
+          : 'Actualizamos tu carrito: algunos productos cambiaron de precio o de disponibilidad. Revísalo antes de pedir.'
         applyServerCorrections(r.problems)
-        setNotice('Actualizamos tu carrito: algunos productos cambiaron de precio o de disponibilidad. Revísalo antes de pedir.')
+        setNotice(msg)
+        // el carrito puede quedar vacío y desmontar este formulario: el padre muestra el aviso
+        onNotice?.(msg)
       } else if (r.fieldErrors) {
         setErrors(r.fieldErrors)
       } else {
