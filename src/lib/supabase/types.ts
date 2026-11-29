@@ -271,6 +271,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"sale_items": {
+                  Row: {
+                    "cantidad": number,"color_snapshot": string | null,"costo_total": number | null,"costo_unitario": number | null,"id": string,"nombre_snapshot": string,"precio_lista": number,"precio_unitario": number,"product_id": string,"sale_id": string,"total": number,"unidad": string,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"color_snapshot"?: string | null,"costo_total"?: number | null,"costo_unitario"?: number | null,"id"?: string,"nombre_snapshot": string,"precio_lista": number,"precio_unitario": number,"product_id": string,"sale_id": string,"total": number,"unidad": string,"variant_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"color_snapshot"?: string | null,"costo_total"?: number | null,"costo_unitario"?: number | null,"id"?: string,"nombre_snapshot"?: string,"precio_lista"?: number,"precio_unitario"?: number,"product_id"?: string,"sale_id"?: string,"total"?: number,"unidad"?: string,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sale_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_items_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_items_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales": {
+                  Row: {
+                    "anulada": boolean,"anulada_at": string | null,"anulada_por": string | null,"cash_session_id": string,"costo_total": number | null,"created_at": string,"descuento_total": number,"id": string,"idempotency_key": string,"medio_pago": string,"motivo_anulacion": string | null,"numero": string,"tipo_cliente": string,"total": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anulada"?: boolean,"anulada_at"?: string | null,"anulada_por"?: string | null,"cash_session_id": string,"costo_total"?: number | null,"created_at"?: string,"descuento_total"?: number,"id"?: string,"idempotency_key": string,"medio_pago": string,"motivo_anulacion"?: string | null,"numero"?: string,"tipo_cliente": string,"total": number,"user_id": string
+                  }
+                  Update: {
+                    "anulada"?: boolean,"anulada_at"?: string | null,"anulada_por"?: string | null,"cash_session_id"?: string,"costo_total"?: number | null,"created_at"?: string,"descuento_total"?: number,"id"?: string,"idempotency_key"?: string,"medio_pago"?: string,"motivo_anulacion"?: string | null,"numero"?: string,"tipo_cliente"?: string,"total"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_cash_session_id_fkey"
+      columns: ["cash_session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff": {
                   Row: {
                     "activo": boolean,"created_at": string,"nombre": string,"rol": string,"user_id": string
@@ -366,8 +418,35 @@ isOneToOne: true
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"line_total":
+{ Args: { "p_cantidad": number,"p_precio": number,"p_unidad": string }; Returns: number
+                           },
+"list_price":
+{ Args: { "p": Omit<Database["public"]['Tables']["products"]['Row'], Database["public"]['Tables']["products"]['ComputedFields']>,"p_tipo": string,"v_precio": number }; Returns: number
+                           },
 "open_cash_session":
 { Args: { "p_lock"?: boolean }; Returns: string
+                           },
+"pos_create_sale":
+{ Args: { "payload": Json }; Returns: Json
+                           },
+"pos_fail":
+{ Args: { "p_err": Json }; Returns: undefined
+                           },
+"pos_quick_adjust":
+{ Args: { "p_cantidad": number,"p_motivo": string,"p_variant": string }; Returns: Json
+                           },
+"pos_sale_result":
+{ Args: { "p_sale": string }; Returns: Json
+                           },
+"pos_today":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"pos_void_sale":
+{ Args: { "p_motivo": string,"p_sale": string }; Returns: undefined
+                           },
+"public_price":
+{ Args: { "p": Omit<Database["public"]['Tables']["products"]['Row'], Database["public"]['Tables']["products"]['ComputedFields']>,"v_precio": number }; Returns: number
                            },
 "require_admin":
 { Args: Record<PropertyKey, never>; Returns: undefined
