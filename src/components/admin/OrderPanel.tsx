@@ -16,8 +16,8 @@ export function OrderPanel({ id, estado, valorEnvio, nota }: { id: string; estad
     <div className="space-y-5">
       <OrderStatusControl
         estado={estado}
-        change={async (status, force) => {
-          const r = await changeOrderStatus(id, status, force)
+        change={async (status, force, medio) => {
+          const r = await changeOrderStatus(id, status, force, medio)
           if (r.ok) router.refresh()
           return r
         }}

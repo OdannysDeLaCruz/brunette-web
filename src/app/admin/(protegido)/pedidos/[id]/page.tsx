@@ -92,6 +92,12 @@ export default async function PedidoAdmin({ params }: PageProps<'/admin/pedidos/
           </Card>
         </div>
         <Card title="Estado">
+          {o.estado === 'entregado' && (
+            <p className="mb-3 text-sm text-neutral-600">
+              Entregado{o.medio_pago ? ` · pagó con ${o.medio_pago}` : ''}
+              {o.cash_session_id ? ' · en la caja del día' : o.medio_pago === 'efectivo' ? ' · efectivo fuera de caja' : ''}
+            </p>
+          )}
           <OrderPanel id={o.id} estado={o.estado} valorEnvio={o.valor_envio} nota={o.nota_interna} />
         </Card>
       </div>

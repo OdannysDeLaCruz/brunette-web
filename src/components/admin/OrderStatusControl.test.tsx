@@ -42,4 +42,24 @@ describe('OrderStatusControl', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Cancelar pedido' })))
     expect(change).not.toHaveBeenCalled()
   })
+
+  it('delivering asks for the payment method first', async () => {
+    const change = vi.fn().mockResolvedValue(ok)
+    render(<OrderStatusControl estado="confirmado" change={change} />)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Marcar entregado' })))
+    expect(change).not.toHaveBeenCalled()
+    expect(screen.getByText('¿Cómo pagó?')).toBeInTheDocument()
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Nequi' })))
+    expect(change).toHaveBeenCalledWith('entregado', false, 'nequi')
+  })
+
+  it('a shortage on delivery explains what to do', async () => {
+    const change = vi.fn().mockResolvedValue({ ok: false, error: 'shortage_on_delivery', shortages: [{ variant_id: 'v', nombre: 'Trenza 1B', pedido: 2, stock: 0 }] })
+    render(<OrderStatusControl estado="confirmado" change={change} />)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Marcar entregado' })))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Efectivo' })))
+    expect(screen.getByText('Falta stock de Trenza 1B: registra la entrada de mercancía o un ajuste')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirmar igual' })).toBeNull()
+  })
 })
+

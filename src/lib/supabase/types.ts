@@ -121,14 +121,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "bajo_pedido": boolean,"cantidad": number,"cantidad_descontada": number,"color_snapshot": string | null,"dias_entrega": number | null,"id": string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id": string | null,"unidad": string,"variant_id": string | null
+                    "bajo_pedido": boolean,"cantidad": number,"cantidad_descontada": number,"color_snapshot": string | null,"costo_unitario": number | null,"dias_entrega": number | null,"id": string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id": string | null,"unidad": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bajo_pedido"?: boolean,"cantidad": number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id"?: string | null,"unidad"?: string,"variant_id"?: string | null
+                    "bajo_pedido"?: boolean,"cantidad": number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"costo_unitario"?: number | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot": string,"order_id": string,"precio_unitario": number,"product_id"?: string | null,"unidad"?: string,"variant_id"?: string | null
                   }
                   Update: {
-                    "bajo_pedido"?: boolean,"cantidad"?: number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot"?: string,"order_id"?: string,"precio_unitario"?: number,"product_id"?: string | null,"unidad"?: string,"variant_id"?: string | null
+                    "bajo_pedido"?: boolean,"cantidad"?: number,"cantidad_descontada"?: number,"color_snapshot"?: string | null,"costo_unitario"?: number | null,"dias_entrega"?: number | null,"id"?: string,"nombre_snapshot"?: string,"order_id"?: string,"precio_unitario"?: number,"product_id"?: string | null,"unidad"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -153,17 +153,23 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "acepto_datos_at": string,"barrio": string | null,"celular": string,"codigo": string,"created_at": string,"direccion": string | null,"envio_gratis": boolean,"estado": Database["public"]['Enums']["order_status"],"id": string,"idempotency_key": string,"municipio": string | null,"nombre": string,"nota_interna": string | null,"notas": string | null,"subtotal": number,"tipo_entrega": Database["public"]['Enums']["delivery_type"],"token": string,"updated_at": string,"valor_envio": number | null
+                    "acepto_datos_at": string,"barrio": string | null,"cash_session_id": string | null,"celular": string,"codigo": string,"created_at": string,"direccion": string | null,"entregado_at": string | null,"envio_gratis": boolean,"estado": Database["public"]['Enums']["order_status"],"id": string,"idempotency_key": string,"medio_pago": string | null,"municipio": string | null,"nombre": string,"nota_interna": string | null,"notas": string | null,"subtotal": number,"tipo_entrega": Database["public"]['Enums']["delivery_type"],"token": string,"updated_at": string,"valor_envio": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "acepto_datos_at": string,"barrio"?: string | null,"celular": string,"codigo"?: string,"created_at"?: string,"direccion"?: string | null,"envio_gratis"?: boolean,"estado"?: Database["public"]['Enums']["order_status"],"id"?: string,"idempotency_key": string,"municipio"?: string | null,"nombre": string,"nota_interna"?: string | null,"notas"?: string | null,"subtotal": number,"tipo_entrega": Database["public"]['Enums']["delivery_type"],"token"?: string,"updated_at"?: string,"valor_envio"?: number | null
+                    "acepto_datos_at": string,"barrio"?: string | null,"cash_session_id"?: string | null,"celular": string,"codigo"?: string,"created_at"?: string,"direccion"?: string | null,"entregado_at"?: string | null,"envio_gratis"?: boolean,"estado"?: Database["public"]['Enums']["order_status"],"id"?: string,"idempotency_key": string,"medio_pago"?: string | null,"municipio"?: string | null,"nombre": string,"nota_interna"?: string | null,"notas"?: string | null,"subtotal": number,"tipo_entrega": Database["public"]['Enums']["delivery_type"],"token"?: string,"updated_at"?: string,"valor_envio"?: number | null
                   }
                   Update: {
-                    "acepto_datos_at"?: string,"barrio"?: string | null,"celular"?: string,"codigo"?: string,"created_at"?: string,"direccion"?: string | null,"envio_gratis"?: boolean,"estado"?: Database["public"]['Enums']["order_status"],"id"?: string,"idempotency_key"?: string,"municipio"?: string | null,"nombre"?: string,"nota_interna"?: string | null,"notas"?: string | null,"subtotal"?: number,"tipo_entrega"?: Database["public"]['Enums']["delivery_type"],"token"?: string,"updated_at"?: string,"valor_envio"?: number | null
+                    "acepto_datos_at"?: string,"barrio"?: string | null,"cash_session_id"?: string | null,"celular"?: string,"codigo"?: string,"created_at"?: string,"direccion"?: string | null,"entregado_at"?: string | null,"envio_gratis"?: boolean,"estado"?: Database["public"]['Enums']["order_status"],"id"?: string,"idempotency_key"?: string,"medio_pago"?: string | null,"municipio"?: string | null,"nombre"?: string,"nota_interna"?: string | null,"notas"?: string | null,"subtotal"?: number,"tipo_entrega"?: Database["public"]['Enums']["delivery_type"],"token"?: string,"updated_at"?: string,"valor_envio"?: number | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "orders_cash_session_id_fkey"
+      columns: ["cash_session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"product_images": {
                   Row: {
@@ -484,7 +490,7 @@ isOneToOne: true
         isSetofReturn: true
       } },
 "set_order_status":
-{ Args: { "p_force"?: boolean,"p_order": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Json
+{ Args: { "p_force"?: boolean,"p_medio_pago"?: string,"p_order": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Json
                            },
 "staff_role":
 { Args: Record<PropertyKey, never>; Returns: string
