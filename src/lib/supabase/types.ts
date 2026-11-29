@@ -380,7 +380,15 @@ isOneToOne: true
                 }
           }
           Views: {
-            [_ in never]: never
+            "sales_lines_v": {
+                  Row: {
+                    "canal": string | null,"cantidad": number | null,"color": string | null,"costo": number | null,"descuento": number | null,"fecha": string | null,"fuera_de_caja": boolean | null,"ganancia": number | null,"medio_pago": string | null,"momento": string | null,"numero": string | null,"precio_lista": number | null,"precio_unitario": number | null,"product_id": string | null,"producto": string | null,"ref_id": string | null,"tipo_cliente": string | null,"total": number | null,"unidad": string | null,"variant_id": string | null,"vendedora": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "begin_inventory_op":
@@ -421,6 +429,9 @@ isOneToOne: true
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_loss_reason":
+{ Args: { "p_motivo": string }; Returns: boolean
+                           },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -453,6 +464,79 @@ isOneToOne: true
                            },
 "public_price":
 { Args: { "p": Omit<Database["public"]['Tables']["products"]['Row'], Database["public"]['Tables']["products"]['ComputedFields']>,"v_precio": number }; Returns: number
+                           },
+"report_daily":
+{ Args: { "p_canal"?: string,"p_desde": string,"p_hasta": string,"p_tipo"?: string }; Returns: {
+              "base": number,"fecha": string,"ganancia": number,"n_ventas": number,"ventas": number
+            }[]
+                           },
+"report_export_lines":
+{ Args: { "p_canal"?: string,"p_desde": string,"p_hasta": string,"p_tipo"?: string }; Returns: {
+              "canal": string | null,
+"cantidad": number | null,
+"color": string | null,
+"costo": number | null,
+"descuento": number | null,
+"fecha": string | null,
+"fuera_de_caja": boolean | null,
+"ganancia": number | null,
+"medio_pago": string | null,
+"momento": string | null,
+"numero": string | null,
+"precio_lista": number | null,
+"precio_unitario": number | null,
+"product_id": string | null,
+"producto": string | null,
+"ref_id": string | null,
+"tipo_cliente": string | null,
+"total": number | null,
+"unidad": string | null,
+"variant_id": string | null,
+"vendedora": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "sales_lines_v"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"report_lines":
+{ Args: { "p_canal": string,"p_desde": string,"p_hasta": string,"p_tipo": string }; Returns: {
+              "canal": string | null,
+"cantidad": number | null,
+"color": string | null,
+"costo": number | null,
+"descuento": number | null,
+"fecha": string | null,
+"fuera_de_caja": boolean | null,
+"ganancia": number | null,
+"medio_pago": string | null,
+"momento": string | null,
+"numero": string | null,
+"precio_lista": number | null,
+"precio_unitario": number | null,
+"product_id": string | null,
+"producto": string | null,
+"ref_id": string | null,
+"tipo_cliente": string | null,
+"total": number | null,
+"unidad": string | null,
+"variant_id": string | null,
+"vendedora": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "sales_lines_v"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"report_summary":
+{ Args: { "p_canal"?: string,"p_desde": string,"p_hasta": string,"p_tipo"?: string }; Returns: Json
+                           },
+"report_top":
+{ Args: { "p_canal"?: string,"p_desde": string,"p_hasta": string,"p_limit"?: number,"p_por"?: string,"p_tipo"?: string }; Returns: {
+              "cantidad": number,"color": string,"ganancia": number,"ingreso": number,"producto": string,"unidad": string,"variant_id": string
+            }[]
                            },
 "require_admin":
 { Args: Record<PropertyKey, never>; Returns: undefined

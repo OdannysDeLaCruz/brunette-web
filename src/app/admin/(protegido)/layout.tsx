@@ -12,6 +12,7 @@ const nav = [
   ['/admin/productos', 'Productos'],
   ['/admin/inventario', 'Inventario'],
   ['/admin/caja', 'Caja'],
+  ['/admin/reportes', 'Reportes'],
   ['/admin/categorias', 'Categorías'],
   ['/admin/importar', 'Importar CSV'],
   ['/admin/banners', 'Banners'],
