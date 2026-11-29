@@ -23,6 +23,8 @@ export const emptyProduct: ProductFormData = {
   unidad: 'unidad',
   minimo: 1,
   salto: 1,
+  precio_peinadora: null,
+  precio_mayorista: null,
   hasColors: true,
   stock: 0,
   dias_entrega: null,
@@ -76,6 +78,12 @@ export function ProductForm({ initial, categories, familias }: { initial: Produc
           </Field>
           <Field label={d.unidad === 'gramo' ? 'Precio por gramo (COP)' : 'Precio (COP)'} error={errors.precio} hint={d.unidad === 'gramo' ? `100 g = ${formatCOP(d.precio * 100)}` : undefined}>
             <Input type="number" min={0} value={d.precio} onChange={(e) => set({ precio: Number(e.target.value || 0) })} />
+          </Field>
+          <Field label={d.unidad === 'gramo' ? 'Precio peinadora por gramo' : 'Precio peinadora'} error={errors.precio_peinadora} hint="Solo en el POS. Vacío = precio público">
+            <Input type="number" min={0} value={d.precio_peinadora ?? ''} onChange={(e) => set({ precio_peinadora: numOrNull(e.target.value) })} />
+          </Field>
+          <Field label={d.unidad === 'gramo' ? 'Precio mayorista por gramo' : 'Precio mayorista'} error={errors.precio_mayorista} hint="Solo en el POS. Vacío = precio público">
+            <Input type="number" min={0} value={d.precio_mayorista ?? ''} onChange={(e) => set({ precio_mayorista: numOrNull(e.target.value) })} />
           </Field>
           <Field label="Peso (gramos)" error={errors.peso_g}>
             <Input type="number" min={1} value={d.peso_g ?? ''} onChange={(e) => set({ peso_g: numOrNull(e.target.value) })} />

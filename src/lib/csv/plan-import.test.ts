@@ -6,19 +6,21 @@ import { describeStockChanges, planImport, type ExistingCatalog } from './plan-i
 const catalog: ExistingCatalog = {
   categories: [{ id: 'c1', nombre: 'Trenzas' }],
   products: [
-    { id: 'p1', nombre: 'Cabello Jumbo Premium', categoryName: 'Trenzas', descripcion: 'Fibra suave', peso_g: 165, precio: 18900, descuento_pct: null, activo: true, nuevo: false, destacado: true, unidad: 'unidad', minimo: 1, salto: 1 },
-    { id: 'p2', nombre: 'Pelo Pesado', categoryName: 'Trenzas', descripcion: '', peso_g: null, precio: 80, descuento_pct: null, activo: true, nuevo: false, destacado: false, unidad: 'gramo', minimo: 100, salto: 50 },
+    { id: 'p1', nombre: 'Cabello Jumbo Premium', categoryName: 'Trenzas', descripcion: 'Fibra suave', peso_g: 165, precio: 18900, descuento_pct: null, activo: true, nuevo: false, destacado: true, unidad: 'unidad', minimo: 1, salto: 1, precio_peinadora: 15000, precio_mayorista: null },
+    { id: 'p2', nombre: 'Pelo Pesado', categoryName: 'Trenzas', descripcion: '', peso_g: null, precio: 80, descuento_pct: null, activo: true, nuevo: false, destacado: false, unidad: 'gramo', minimo: 100, salto: 50, precio_peinadora: null, precio_mayorista: null },
   ],
   variants: [
-    { id: 'v1', product_id: 'p1', nombre_color: 'Negro natural', codigo_color: '1B', muestra_hex: '#1b1512', familia_color: 'Negro', precio: null, stock: 40, dias_entrega: null, oculta: false },
-    { id: 'v3', product_id: 'p2', nombre_color: null, codigo_color: null, muestra_hex: null, familia_color: null, precio: null, stock: 2350, dias_entrega: null, oculta: true },
-    { id: 'v2', product_id: 'p1', nombre_color: 'Miel', codigo_color: '27', muestra_hex: '#c27f3d', familia_color: 'Rubio', precio: 22000, stock: 12, dias_entrega: null, oculta: false },
+    { id: 'v1', product_id: 'p1', nombre_color: 'Negro natural', codigo_color: '1B', muestra_hex: '#1b1512', familia_color: 'Negro', precio: null, stock: 40, dias_entrega: null, oculta: false, costo: 9000 },
+    { id: 'v3', product_id: 'p2', nombre_color: null, codigo_color: null, muestra_hex: null, familia_color: null, precio: null, stock: 2350, dias_entrega: null, oculta: true, costo: 40.5 },
+    { id: 'v2', product_id: 'p1', nombre_color: 'Miel', codigo_color: '27', muestra_hex: '#c27f3d', familia_color: 'Rubio', precio: 22000, stock: 12, dias_entrega: null, oculta: false, costo: null },
   ],
   images: [{ product_id: 'p1', variant_id: 'v1', url: 'https://x.test/1b.jpg' }],
 }
 
 const H = 'producto_id,variante_id,producto,categoria,descripcion,peso_g,precio,descuento_pct,color_nombre,color_codigo,color_hex,familia_color,precio_color,stock,dias_entrega,activo,nuevo,destacado,imagenes,unidad,minimo,salto'
 const csv = (...rows: string[]) => [H, ...rows].join('\n')
+const H2 = `${H},costo,precio_peinadora,precio_mayorista`
+const csv2 = (...rows: string[]) => [H2, ...rows].join('\n')
 
 describe('planImport', () => {
   it('a row with existing IDs and a new name updates the product without touching the slug', () => {
@@ -150,6 +152,48 @@ describe('exportCsv round trip', () => {
   })
 
   it('uses exactly the spec columns in order', () => {
-    expect(exportCsv(catalog).split(/\r?\n/)[0]).toBe(H)
+    expect(exportCsv(catalog).split(/\r?\n/)[0]).toBe(H2)
   })
 })
+
+describe('costs and special prices in the catalog CSV', () => {
+  const jumbo1B = (costo: string, pein = '15000', may = '') =>
+    `p1,v1,Cabello Jumbo Premium,Trenzas,Fibra suave,165,18900,,Negro natural,1B,#1b1512,Negro,,40,,si,no,si,https://x.test/1b.jpg,unidad,1,1,${costo},${pein},${may}`
+
+  it('a new row carries its cost to the variant create', () => {
+    const { rows, errors } = parseCsv(csv2(',,Trenza Nueva,Trenzas,,120,21000,,Negro,1B,#111111,Negro,,10,,si,no,no,,unidad,1,1,2000,,'))
+    expect(errors).toEqual([])
+    expect(planImport(rows, catalog).variantCreates[0]).toMatchObject({ costo: 2000, stock: 10 })
+  })
+
+  it('a changed cost goes to costChanges, not to variant updates', () => {
+    const plan = planImport(parseCsv(csv2(jumbo1B('9100'))).rows, catalog)
+    expect(plan.costChanges).toEqual([{ variantId: 'v1', from: 9000, to: 9100 }])
+    expect(plan.variantUpdates).toEqual([])
+  })
+
+  it('accepts a decimal per-gram cost with a comma', () => {
+    const { rows } = parseCsv(csv2('p2,v3,Pelo Pesado,Trenzas,,,80,,,,,,,2350,,si,no,no,,gramo,100,50,"41,5",,'))
+    expect(planImport(rows, catalog).costChanges).toEqual([{ variantId: 'v3', from: 40.5, to: 41.5 }])
+  })
+
+  it('an empty cost leaves the current cost alone', () => {
+    expect(planImport(parseCsv(csv2(jumbo1B(''))).rows, catalog).costChanges).toEqual([])
+  })
+
+  it('special prices update the product; empty clears them', () => {
+    const plan = planImport(parseCsv(csv2(jumbo1B('9000', '', '13500'))).rows, catalog)
+    expect(plan.productUpdates).toEqual([{ id: 'p1', changes: { precio_peinadora: null, precio_mayorista: 13500 } }])
+  })
+
+  it('files without the new columns keep special prices and costs', () => {
+    const plan = planImport(parseCsv(csv('p1,v1,Cabello Jumbo Premium,Trenzas,Fibra suave,165,18900,,Negro natural,1B,#1b1512,Negro,,40,,si,no,si,')).rows, catalog)
+    expect(plan).toMatchObject({ productUpdates: [], variantUpdates: [], costChanges: [] })
+  })
+
+  it('rejects a negative or non-numeric cost', () => {
+    const { errors } = parseCsv(csv2(jumbo1B('abc')))
+    expect(errors[0].message).toMatch(/costo/)
+  })
+})
+

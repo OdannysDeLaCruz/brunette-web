@@ -16,6 +16,8 @@ export type ExistingCatalog = {
     unidad: 'unidad' | 'gramo'
     minimo: number
     salto: number
+    precio_peinadora: number | null
+    precio_mayorista: number | null
   }[]
   variants: {
     id: string
@@ -28,6 +30,8 @@ export type ExistingCatalog = {
     stock: number
     dias_entrega: number | null
     oculta: boolean
+    /** costo promedio actual (null = sin costo) */
+    costo: number | null
   }[]
   images: { product_id: string; variant_id: string | null; url: string }[]
 }
@@ -45,6 +49,8 @@ type ProductFields = {
   unidad: 'unidad' | 'gramo'
   minimo: number
   salto: number
+  precio_peinadora: number | null
+  precio_mayorista: number | null
 }
 type VariantFields = {
   nombre_color: string | null
@@ -58,7 +64,8 @@ type VariantFields = {
 
 export type NewProduct = ProductFields & { key: string; hasColors: boolean }
 export type ProductPatch = { id: string; changes: Partial<ProductFields> }
-export type NewVariant = VariantFields & { key: string; productKey?: string; productId?: string; oculta: boolean }
+export type NewVariant = VariantFields & { key: string; productKey?: string; productId?: string; oculta: boolean; costo: number | null }
+export type CostChange = { variantId: string; from: number | null; to: number }
 export type VariantPatch = { id: string; changes: Partial<VariantFields> }
 export type ImageTarget = { target: 'variant' | 'product'; key: string; urls: string[] }
 
@@ -69,6 +76,8 @@ export type ImportPlan = {
   variantUpdates: VariantPatch[]
   newCategories: string[]
   imageUrls: ImageTarget[]
+  /** revalorizaciones: el costo del archivo reemplaza el costo promedio */
+  costChanges: CostChange[]
   errors: RowError[]
 }
 
@@ -100,6 +109,8 @@ function productFieldsFrom(r: CsvRow): Partial<ProductFields> {
   if (r.unidad != null) f.unidad = r.unidad
   if (r.minimo != null) f.minimo = r.minimo
   if (r.salto != null) f.salto = r.salto
+  if (r.precio_peinadora !== undefined) f.precio_peinadora = r.precio_peinadora
+  if (r.precio_mayorista !== undefined) f.precio_mayorista = r.precio_mayorista
   return f
 }
 
@@ -117,7 +128,7 @@ function variantFieldsFrom(r: CsvRow): Partial<VariantFields> {
 }
 
 export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPlan {
-  const plan: ImportPlan = { productCreates: [], productUpdates: [], variantCreates: [], variantUpdates: [], newCategories: [], imageUrls: [], errors: [] }
+  const plan: ImportPlan = { productCreates: [], productUpdates: [], variantCreates: [], variantUpdates: [], newCategories: [], imageUrls: [], costChanges: [], errors: [] }
   const productsById = new Map(existing.products.map((p) => [p.id, p]))
   const productsByName = new Map(existing.products.map((p) => [norm(p.nombre), p]))
   const variantsById = new Map(existing.variants.map((v) => [v.id, v]))
@@ -160,6 +171,7 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
         }
         const changes = diff(v as unknown as VariantFields, v.oculta ? { stock: r.stock ?? undefined, dias_entrega: r.dias_entrega || null } : variantFieldsFrom(r))
         if (Object.keys(changes).length) plan.variantUpdates.push({ id: v.id, changes })
+        if (r.costo != null && r.costo !== v.costo) plan.costChanges.push({ variantId: v.id, from: v.costo, to: r.costo })
         if (v.oculta) addImages('product', p.id, `p:${p.id}`, r.imagenes)
         else addImages('variant', v.id, v.id, r.imagenes)
       } else {
@@ -169,7 +181,7 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
           continue
         }
         seenNewVariant.add(key)
-        plan.variantCreates.push({ ...(variantFieldsFrom(r) as VariantFields), stock: r.stock ?? 0, key, productId: p.id, oculta: false })
+        plan.variantCreates.push({ ...(variantFieldsFrom(r) as VariantFields), stock: r.stock ?? 0, costo: r.costo, key, productId: p.id, oculta: false })
         addImages('variant', key, null, r.imagenes)
       }
       continue
@@ -190,7 +202,7 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
         continue
       }
       seenNewVariant.add(key)
-      plan.variantCreates.push({ ...(variantFieldsFrom(r) as VariantFields), stock: r.stock ?? 0, key, productId: existingProduct.id, oculta: false })
+      plan.variantCreates.push({ ...(variantFieldsFrom(r) as VariantFields), stock: r.stock ?? 0, costo: r.costo, key, productId: existingProduct.id, oculta: false })
       addImages('variant', key, null, r.imagenes)
       continue
     }
@@ -217,6 +229,8 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
         unidad: r.unidad ?? 'unidad',
         minimo: r.minimo || 1,
         salto: r.salto || 1,
+        precio_peinadora: r.precio_peinadora ?? null,
+        precio_mayorista: r.precio_mayorista ?? null,
         hasColors: hasColor,
       }
       newProducts.set(pKey, np)
@@ -234,6 +248,7 @@ export function planImport(rows: CsvRow[], existing: ExistingCatalog): ImportPla
     plan.variantCreates.push({
       ...(variantFieldsFrom(r) as VariantFields),
       stock: r.stock ?? 0,
+      costo: r.costo,
       key: vKey,
       productKey: pKey,
       oculta: !hasColor,
@@ -255,5 +270,17 @@ export function describeStockChanges(plan: ImportPlan, existing: ExistingCatalog
     const name = products.get(v.product_id)?.nombre ?? ''
     const color = v.oculta ? null : v.codigo_color || v.nombre_color
     return [{ label: [name, color].filter(Boolean).join(' · '), from: v.stock, to: u.changes.stock }]
+  })
+}
+
+/** Cambios de costo del archivo (revalorizaciones), con nombre legible para la vista previa. */
+export function describeCostChanges(plan: ImportPlan, existing: ExistingCatalog): { label: string; from: number | null; to: number }[] {
+  const variants = new Map(existing.variants.map((v) => [v.id, v]))
+  const products = new Map(existing.products.map((p) => [p.id, p]))
+  return plan.costChanges.map((ch) => {
+    const v = variants.get(ch.variantId)
+    const name = v ? (products.get(v.product_id)?.nombre ?? '') : ''
+    const color = v && !v.oculta ? v.codigo_color || v.nombre_color : null
+    return { label: [name, color].filter(Boolean).join(' · '), from: ch.from, to: ch.to }
   })
 }

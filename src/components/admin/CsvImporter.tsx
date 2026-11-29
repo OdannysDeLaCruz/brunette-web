@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { applyImportAction, previewImport, type ImportPreview } from '@/app/admin/(protegido)/importar/actions'
 import type { ApplyResult } from '@/lib/csv/apply'
+import { formatUnitCost } from '@/lib/domain/money'
 import { Button, Card } from './ui'
 
 export function CsvImporter() {
@@ -35,7 +36,7 @@ export function CsvImporter() {
     setPreview(null)
   }
 
-  const nothing = preview && !preview.productCreates && !preview.variantCreates && !preview.productUpdates && !preview.variantUpdates && !preview.images
+  const nothing = preview && !preview.productCreates && !preview.variantCreates && !preview.productUpdates && !preview.variantUpdates && !preview.images && !preview.costChanges.length
 
   return (
     <Card title="Importar">
@@ -57,11 +58,23 @@ export function CsvImporter() {
           </ul>
           {preview.stockChanges.length > 0 && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3">
-              <p className="font-semibold text-amber-900">El stock del archivo reemplazará el actual. Revisa que esté al día (si exportaste hace rato, pudo haber pedidos confirmados):</p>
+              <p className="font-semibold text-amber-900">El stock del archivo reemplazará el actual (queda como ajuste en el inventario). Revisa que esté al día (si exportaste hace rato, pudo haber ventas):</p>
               <ul className="mt-2 max-h-48 space-y-0.5 overflow-y-auto text-amber-900">
                 {preview.stockChanges.map((s, i) => (
                   <li key={i}>
                     {s.label}: {s.from} → <b>{s.to}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {preview.costChanges.length > 0 && (
+            <div className="rounded-lg border border-sky-300 bg-sky-50 p-3">
+              <p className="font-semibold text-sky-900">Costos que se reemplazan (revalorización; las ventas pasadas no cambian):</p>
+              <ul className="mt-2 max-h-48 space-y-0.5 overflow-y-auto text-sky-900">
+                {preview.costChanges.map((s, i) => (
+                  <li key={i}>
+                    {s.label}: {s.from === null ? 'sin costo' : formatUnitCost(s.from)} → <b>{formatUnitCost(s.to)}</b>
                   </li>
                 ))}
               </ul>

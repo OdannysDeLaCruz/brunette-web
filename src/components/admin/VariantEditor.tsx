@@ -77,7 +77,7 @@ export function VariantEditor({ value, onChange, familias }: { value: VariantFor
       <Button type="button" variant="secondary" onClick={() => onChange([...value, { ...empty }])}>
         + Agregar color
       </Button>
-      <p className="text-xs text-neutral-500">“Días si no hay”: si el stock llega a 0, el color se puede pedir bajo pedido y llega en esos días. Déjalo vacío para mostrarlo como Agotado.</p>
+      <p className="text-xs text-neutral-500">El costo de compra se carga en Inventario. “Días si no hay”: si el stock llega a 0, el color se puede pedir bajo pedido y llega en esos días. Déjalo vacío para mostrarlo como Agotado.</p>
     </div>
   )
 }

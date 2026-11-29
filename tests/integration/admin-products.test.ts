@@ -177,3 +177,13 @@ describe('saveCategoryCore', () => {
     expect(data!.slug).toBe('pelucas-lace')
   })
 })
+
+describe('saveProductCore special prices', () => {
+  it('stores peinadora and mayorista prices; null means public price', async () => {
+    const c = await adminClient()
+    const r = await saveProductCore(c, base({ nombre: 'Precio Especial', precio_peinadora: 13000, precio_mayorista: null }))
+    if (!r.ok) throw new Error(JSON.stringify(r.errors))
+    const { data } = await c.from('products').select('precio_peinadora, precio_mayorista').eq('id', r.id).single()
+    expect(data).toEqual({ precio_peinadora: 13000, precio_mayorista: null })
+  })
+})

@@ -23,6 +23,10 @@ export const CSV_COLUMNS = [
   'unidad',
   'minimo',
   'salto',
+  // costos y precios del local (al final)
+  'costo',
+  'precio_peinadora',
+  'precio_mayorista',
 ] as const
 
 export type CsvRow = {
@@ -50,6 +54,11 @@ export type CsvRow = {
   unidad: 'unidad' | 'gramo' | null
   minimo: number | null
   salto: number | null
+  /** costo unitario (o por gramo) de la variante; null = no cambiar */
+  costo: number | null
+  /** undefined = la columna no viene en el archivo (no cambiar); null = vacío (usar precio público) */
+  precio_peinadora?: number | null
+  precio_mayorista?: number | null
 }
 
 export type RowError = { row: number; message: string }

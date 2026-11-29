@@ -1,9 +1,10 @@
 import Papa from 'papaparse'
 import type { CsvRow, RowError } from './columns'
+import { parseAmount } from './entries'
 
 const TRUE = new Set(['si', 'sí', 'yes', 'true', '1', 'x'])
 const FALSE = new Set(['no', 'false', '0'])
-export const NUMERIC_KEYS = ['peso_g', 'precio', 'descuento_pct', 'precio_color', 'stock', 'dias_entrega', 'minimo', 'salto'] as const
+export const NUMERIC_KEYS = ['peso_g', 'precio', 'descuento_pct', 'precio_color', 'stock', 'dias_entrega', 'minimo', 'salto', 'precio_peinadora', 'precio_mayorista'] as const
 const UNITS: Record<string, 'unidad' | 'gramo'> = { unidad: 'unidad', unidades: 'unidad', und: 'unidad', u: 'unidad', gramo: 'gramo', gramos: 'gramo', g: 'gramo', gr: 'gramo' }
 export const BOOL_KEYS = ['activo', 'nuevo', 'destacado'] as const
 
@@ -58,6 +59,18 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
         bad = true
       }
     }
+    const fields = parsed.meta.fields ?? []
+    const optionalNum = (k: 'precio_peinadora' | 'precio_mayorista') => (fields.includes(k) ? num(k) : undefined)
+    let costo: number | null = null
+    const costoRaw = str('costo')
+    if (costoRaw != null) {
+      costo = parseAmount(costoRaw)
+      if (costo === null || costo < 0) {
+        errors.push({ row, message: `Columna costo: “${costoRaw}” no es un número.` })
+        bad = true
+        costo = null
+      }
+    }
     const producto = str('producto')
     const r: CsvRow = {
       row,
@@ -86,6 +99,9 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
       unidad,
       minimo: num('minimo'),
       salto: num('salto'),
+      costo,
+      precio_peinadora: optionalNum('precio_peinadora'),
+      precio_mayorista: optionalNum('precio_mayorista'),
     }
     if (!producto) {
       errors.push({ row, message: 'Falta el nombre del producto.' })

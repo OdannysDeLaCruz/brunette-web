@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/admin/auth'
 import { applyImport as apply, loadCatalog, type ApplyResult } from '@/lib/csv/apply'
 import type { RowError } from '@/lib/csv/columns'
 import { parseCsv } from '@/lib/csv/parse'
-import { describeStockChanges, planImport } from '@/lib/csv/plan-import'
+import { describeCostChanges, describeStockChanges, planImport } from '@/lib/csv/plan-import'
 
 export type ImportPreview = {
   productCreates: number
@@ -15,6 +15,7 @@ export type ImportPreview = {
   images: number
   newCategories: string[]
   stockChanges: { label: string; from: number; to: number }[]
+  costChanges: { label: string; from: number | null; to: number }[]
   errors: RowError[]
 }
 
@@ -37,6 +38,7 @@ export async function previewImport(text: string): Promise<ImportPreview> {
     images: p.imageUrls.reduce((n, t) => n + t.urls.length, 0),
     newCategories: p.newCategories,
     stockChanges: describeStockChanges(p, catalog),
+    costChanges: describeCostChanges(p, catalog),
     errors: p.errors,
   }
 }

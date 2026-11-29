@@ -42,6 +42,8 @@ export default async function EditarProducto({ params }: PageProps<'/admin/produ
     unidad: p.unidad as 'unidad' | 'gramo',
     minimo: p.minimo,
     salto: p.salto,
+    precio_peinadora: p.precio_peinadora,
+    precio_mayorista: p.precio_mayorista,
     hasColors,
     stock: hidden?.stock ?? 0,
     stock_original: hidden?.stock,

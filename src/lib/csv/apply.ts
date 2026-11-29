@@ -5,16 +5,18 @@ import type { ExistingCatalog, ImportPlan } from './plan-import'
 type Client = SupabaseClient
 
 export async function loadCatalog(c: Client): Promise<ExistingCatalog> {
-  const [cats, prods, vars, imgs] = await Promise.all([
+  const [cats, prods, vars, imgs, costs] = await Promise.all([
     c.from('categories').select('id, nombre'),
-    c.from('products').select('id, nombre, descripcion, peso_g, precio, descuento_pct, activo, nuevo, destacado, unidad, minimo, salto, categories(nombre)').order('nombre').limit(10000),
+    c.from('products').select('id, nombre, descripcion, peso_g, precio, descuento_pct, activo, nuevo, destacado, unidad, minimo, salto, precio_peinadora, precio_mayorista, categories(nombre)').order('nombre').limit(10000),
     c.from('product_variants').select('id, product_id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, oculta, orden').eq('activa', true).order('orden').limit(50000),
     c.from('product_images').select('product_id, variant_id, url').order('orden').limit(50000),
+    c.from('variant_costs').select('variant_id, costo_promedio').limit(50000),
   ])
+  const costOf = new Map((costs.data ?? []).map((x) => [x.variant_id, Number(x.costo_promedio)]))
   return {
     categories: cats.data ?? [],
     products: (prods.data ?? []).map(({ categories, ...p }) => ({ ...p, unidad: p.unidad as 'unidad' | 'gramo', categoryName: (categories as unknown as { nombre: string } | null)?.nombre ?? null })),
-    variants: (vars.data ?? []).map(({ orden: _o, ...v }) => v),
+    variants: (vars.data ?? []).map(({ orden: _o, ...v }) => ({ ...v, costo: costOf.get(v.id) ?? null })),
     images: imgs.data ?? [],
   }
 }
@@ -60,7 +62,7 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
     const slug = await uniqueSlug(slugify(p.nombre), async (s) => ((await c.from('products').select('id', { count: 'exact', head: true }).eq('slug', s)).count ?? 0) > 0)
     const { data, error } = await c
       .from('products')
-      .insert({ nombre: p.nombre, slug, category_id: categoryOf(p.category), descripcion: p.descripcion, peso_g: p.peso_g, precio: p.precio, descuento_pct: p.descuento_pct, activo: p.activo, nuevo: p.nuevo, destacado: p.destacado, unidad: p.unidad, minimo: p.minimo, salto: p.salto })
+      .insert({ nombre: p.nombre, slug, category_id: categoryOf(p.category), descripcion: p.descripcion, peso_g: p.peso_g, precio: p.precio, descuento_pct: p.descuento_pct, activo: p.activo, nuevo: p.nuevo, destacado: p.destacado, unidad: p.unidad, minimo: p.minimo, salto: p.salto, precio_peinadora: p.precio_peinadora, precio_mayorista: p.precio_mayorista })
       .select('id')
       .single()
     if (error || !data) {
@@ -80,10 +82,14 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
     ordenBase.set(productId, n + 1)
     const { data } = await c
       .from('product_variants')
-      .insert({ product_id: productId, nombre_color: v.nombre_color, codigo_color: v.codigo_color, muestra_hex: v.muestra_hex, familia_color: v.familia_color, precio: v.precio, stock: v.stock, dias_entrega: v.dias_entrega, oculta: v.oculta, orden: n })
+      .insert({ product_id: productId, nombre_color: v.nombre_color, codigo_color: v.codigo_color, muestra_hex: v.muestra_hex, familia_color: v.familia_color, precio: v.precio, stock: 0, dias_entrega: v.dias_entrega, oculta: v.oculta, orden: n })
       .select('id')
       .single()
-    if (data) variantIdByKey.set(v.key, data.id)
+    if (!data) continue
+    variantIdByKey.set(v.key, data.id)
+    // el costo va antes del stock para que el movimiento inicial lo copie
+    if (v.costo != null) await c.from('variant_costs').insert({ variant_id: data.id, costo_promedio: v.costo })
+    if (v.stock > 0) await c.rpc('inventory_adjust', { p_variant: data.id, p_cantidad: v.stock, p_motivo: 'stock inicial por CSV', p_tipo: 'inicial' })
   }
 
   // actualizaciones
@@ -93,7 +99,24 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
     if (category !== undefined) patch.category_id = categoryOf(category)
     await c.from('products').update(patch).eq('id', u.id)
   }
-  for (const u of plan.variantUpdates) await c.from('product_variants').update(u.changes).eq('id', u.id)
+  const { data: current } = plan.variantUpdates.length
+    ? await c.from('product_variants').select('id, stock').in('id', plan.variantUpdates.map((u) => u.id))
+    : { data: [] }
+  const stockNow = new Map((current ?? []).map((v) => [v.id, v.stock as number]))
+  for (const u of plan.variantUpdates) {
+    const { stock, ...rest } = u.changes
+    if (Object.keys(rest).length) await c.from('product_variants').update(rest).eq('id', u.id)
+    // el stock no se escribe directo: queda como ajuste por la diferencia, al costo vigente
+    const diff = stock === undefined ? 0 : stock - (stockNow.get(u.id) ?? stock)
+    if (diff !== 0) {
+      const { data: r } = await c.rpc('inventory_adjust', { p_variant: u.id, p_cantidad: diff, p_motivo: 'ajuste por CSV' })
+      if (!(r as { ok?: boolean } | null)?.ok) warnings.push('No se pudo ajustar el stock de una variante (quedaría negativo).')
+    }
+  }
+  for (const ch of plan.costChanges) {
+    const { error } = await c.rpc('inventory_revalue', { p_variant: ch.variantId, p_costo: ch.to, p_motivo: 'revalorización por CSV' })
+    if (error) warnings.push('No se pudo actualizar un costo.')
+  }
 
   // imágenes
   let images = 0
@@ -122,7 +145,7 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
     categories: plan.newCategories.length,
     products: productIdByKey.size,
     variants: variantIdByKey.size,
-    updates: plan.productUpdates.length + plan.variantUpdates.length,
+    updates: plan.productUpdates.length + plan.variantUpdates.length + plan.costChanges.length,
     images,
     warnings,
   }

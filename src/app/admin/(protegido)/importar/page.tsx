@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { CsvImporter } from '@/components/admin/CsvImporter'
 import { requireAdmin } from '@/lib/admin/auth'
 
@@ -15,6 +16,12 @@ export default async function ImportarPage() {
         </p>
         <p>
           <b>Para crear</b>, deja vacíos los IDs. Nada se borra al importar: para ocultar un producto pon <code>activo</code> = no.
+        </p>
+        <p>
+          <b>Costos y precios del local:</b> <code>costo</code> es el costo unitario (o por gramo) de cada color; <code>precio_peinadora</code> y <code>precio_mayorista</code> son por producto (vacío = precio público). Cambiar el costo aquí lo <i>reemplaza</i>; cambiar el stock queda como un ajuste.
+        </p>
+        <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
+          Para registrar compras al proveedor usa <Link href="/admin/inventario/entrada" className="font-semibold underline">Inventario → Entrada de mercancía</Link>: suma al stock y calcula el costo promedio. Este CSV es para cargar y corregir el catálogo.
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           <a href="/admin/importar/plantilla" className="rounded-lg border border-black/15 px-3 py-2 font-semibold">

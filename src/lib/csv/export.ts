@@ -36,6 +36,9 @@ export function exportCsv(c: ExistingCatalog): string {
         p.unidad,
         s(p.minimo),
         s(p.salto),
+        s(v.costo),
+        s(p.precio_peinadora),
+        s(p.precio_mayorista),
       ]
     })
   return Papa.unparse({ fields: [...CSV_COLUMNS], data: rows })

@@ -33,6 +33,9 @@ export type ProductFormData = {
   unidad?: 'unidad' | 'gramo'
   minimo?: number
   salto?: number
+  /** precios del local (POS); null = precio público; undefined = no cambiar */
+  precio_peinadora?: number | null
+  precio_mayorista?: number | null
   /** false: producto sin colores → una variante oculta con stock/dias_entrega de abajo */
   hasColors: boolean
   stock: number
@@ -75,6 +78,8 @@ const productSchema = z.object({
   unidad: z.enum(['unidad', 'gramo']).optional(),
   minimo: int(1).optional(),
   salto: int(1).optional(),
+  precio_peinadora: int(0).nullable().optional(),
+  precio_mayorista: int(0).nullable().optional(),
   hasColors: z.boolean(),
   stock: int(0),
   stock_original: int(0).optional(),
@@ -92,6 +97,8 @@ const messages: Record<string, string> = {
   variants: 'Revisa los colores: precio, stock y días deben ser números válidos.',
   minimo: 'La cantidad mínima debe ser 1 o más.',
   salto: 'El salto debe ser 1 o más.',
+  precio_peinadora: 'El precio peinadora debe ser un número entero (o vacío).',
+  precio_mayorista: 'El precio mayorista debe ser un número entero (o vacío).',
 }
 
 function zodErrors(e: z.ZodError): Record<string, string> {
@@ -124,6 +131,8 @@ export async function saveProductCore(client: SupabaseClient, raw: ProductFormDa
     unidad: d.unidad ?? 'unidad',
     minimo: d.minimo ?? 1,
     salto: d.salto ?? 1,
+    ...(d.precio_peinadora !== undefined && { precio_peinadora: d.precio_peinadora }),
+    ...(d.precio_mayorista !== undefined && { precio_mayorista: d.precio_mayorista }),
   }
 
   let productId = d.id
