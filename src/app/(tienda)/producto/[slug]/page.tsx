@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 import { ProductDetail } from '@/components/tienda/ProductDetail'
 import { ProductRail } from '@/components/tienda/ProductRail'
 import { getAllProductSlugs, getProductBySlug } from '@/lib/catalog/queries'
@@ -24,7 +25,15 @@ export async function generateMetadata({ params }: PageProps<'/producto/[slug]'>
   }
 }
 
-export default async function ProductoPage({ params }: PageProps<'/producto/[slug]'>) {
+export default function ProductoPage({ params }: PageProps<'/producto/[slug]'>) {
+  return (
+    <Suspense fallback={<div className="aspect-square max-h-[60vh] w-full animate-pulse rounded-b-[34px] bg-amarillo/40" />}>
+      <Producto params={params} />
+    </Suspense>
+  )
+}
+
+async function Producto({ params }: { params: PageProps<'/producto/[slug]'>['params'] }) {
   const { slug } = await params
   const p = await getProductBySlug(slug)
   if (!p) notFound()

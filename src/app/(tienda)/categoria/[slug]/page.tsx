@@ -20,7 +20,15 @@ async function Results({ slug, searchParams }: { slug: string; searchParams: Pag
   return <CatalogResults filter={filter} emptyText="Aún no hay productos aquí" />
 }
 
-export default async function CategoriaPage({ params, searchParams }: PageProps<'/categoria/[slug]'>) {
+export default function CategoriaPage({ params, searchParams }: PageProps<'/categoria/[slug]'>) {
+  return (
+    <Suspense fallback={<GridSkeleton />}>
+      <Categoria params={params} searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function Categoria({ params, searchParams }: PageProps<'/categoria/[slug]'>) {
   const { slug } = await params
   const c = (await getCategories()).find((x) => x.slug === slug)
   if (!c) notFound()
