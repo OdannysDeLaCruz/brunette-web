@@ -10,7 +10,7 @@ async function Results({ searchParams }: { searchParams: PageProps<'/buscar'>['s
   const filter = parseFilter(sp)
   return (
     <>
-      <h1 className="px-4 pb-3 pt-4 font-display text-2xl font-extrabold tracking-tight">
+      <h1 className="px-4 pb-3 pt-4 font-display text-2xl font-bold tracking-tight">
         {filter.q ? <>Resultados para “{filter.q}”</> : filter.enDescuento ? 'En descuento' : 'Todos los productos'}
       </h1>
       <CatalogResults filter={filter} emptyText={filter.q ? `No encontramos “${filter.q}”` : 'No hay productos con esos filtros'} />

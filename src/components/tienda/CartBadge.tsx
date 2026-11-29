@@ -13,10 +13,12 @@ export function CartBadge() {
     <Link
       href="/carrito"
       aria-label={`Carrito, ${n} ${n === 1 ? 'producto' : 'productos'}`}
-      className="flex h-10 items-center gap-1.5 rounded-pop bg-tinta px-3 font-display text-sm font-extrabold text-amarillo"
+      className="relative grid size-10 place-items-center rounded-xl bg-suave text-tinta"
     >
-      <BagIcon width={18} height={18} />
-      <span>{n}</span>
+      <BagIcon width={19} height={19} />
+      {n > 0 && (
+        <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-fucsia px-1.5 text-center text-[11px] font-bold leading-5 text-white">{n}</span>
+      )}
     </Link>
   )
 }

@@ -13,7 +13,7 @@ test('a customer orders 3 packs of 1B for home delivery through WhatsApp', async
   await page.getByRole('radio', { name: /^1B/ }).click()
   await page.getByRole('button', { name: 'Sumar uno' }).click()
   await page.getByRole('button', { name: 'Sumar uno' }).click()
-  await page.getByRole('button', { name: 'Agregar +' }).click()
+  await page.getByRole('button', { name: /^Agregar/ }).click()
   await page.getByRole('link', { name: /Ver carrito/ }).click()
 
   await expect(page.getByRole('heading', { name: 'Tu carrito' })).toBeVisible()

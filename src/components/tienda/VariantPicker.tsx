@@ -18,9 +18,9 @@ export function VariantPicker({ variants, value, onChange }: { variants: DetailV
             aria-checked={on}
             aria-label={name}
             onClick={() => onChange(v.id)}
-            className={`flex items-center gap-1.5 rounded-pop border-2 border-tinta py-1 pl-1 pr-2.5 font-display text-xs font-bold transition ${on ? 'bg-tinta text-white' : 'bg-white'} ${soldOut ? 'line-through opacity-50' : ''}`}
+            className={`flex items-center gap-1.5 rounded-pop border border-black/[0.06] py-1 pl-1 pr-2.5 font-display text-xs font-bold transition ${on ? 'border-fucsia bg-lila ring-1 ring-fucsia' : 'bg-white'} ${soldOut ? 'line-through opacity-50' : ''}`}
           >
-            <span className="size-6 rounded-lg border border-tinta/20" style={{ background: v.swatchHex ?? '#ddd' }} />
+            <span className="size-6 rounded-full ring-1 ring-black/10" style={{ background: v.swatchHex ?? '#ddd' }} />
             {v.label ?? v.colorName}
           </button>
         )

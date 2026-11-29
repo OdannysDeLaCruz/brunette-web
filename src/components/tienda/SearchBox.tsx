@@ -52,7 +52,7 @@ export function SearchBox({ className = '' }: { className?: string }) {
             setOpen(true)
           }}
           onFocus={() => setOpen(true)}
-          placeholder="¿Qué te vas a hacer hoy?"
+          placeholder="Buscar trenzas, colores, maquillaje…"
           aria-label="Buscar productos"
           role="combobox"
           aria-autocomplete="list"
@@ -60,11 +60,11 @@ export function SearchBox({ className = '' }: { className?: string }) {
           aria-controls="sugerencias"
           autoComplete="off"
           enterKeyHint="search"
-          className="h-12 w-full rounded-pop border-2 border-tinta bg-white pl-11 pr-4 text-[15px] shadow-pop outline-none placeholder:text-gris focus:border-fucsia"
+          className="h-12 w-full rounded-pop border border-transparent bg-suave pl-11 pr-4 text-[15px] outline-none placeholder:text-gris focus:border-fucsia/40 focus:bg-white"
         />
       </Form>
       {show && (
-        <ul id="sugerencias" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-pop border-2 border-tinta bg-white shadow-pop">
+        <ul id="sugerencias" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-pop border border-black/[0.06] bg-white shadow-pop">
           {items.map((s) => (
             <li key={s.slug}>
               <Link href={`/producto/${s.slug}`} onClick={() => setOpen(false)} className="block px-4 py-2.5 text-sm font-semibold hover:bg-rosa">

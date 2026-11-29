@@ -34,7 +34,7 @@ async function Categoria({ params, searchParams }: PageProps<'/categoria/[slug]'
   if (!c) notFound()
   return (
     <>
-      <h1 className="px-4 pb-3 pt-4 font-display text-3xl font-extrabold tracking-tighter">{c.nombre}</h1>
+      <h1 className="px-4 pb-3 pt-4 font-display text-3xl font-bold tracking-tight">{c.nombre}</h1>
       <Suspense fallback={<GridSkeleton />}>
         <Results slug={slug} searchParams={searchParams} />
       </Suspense>

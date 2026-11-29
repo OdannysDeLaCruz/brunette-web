@@ -19,7 +19,7 @@ export type CheckoutStore = {
 
 type Success = Extract<CreateOrderResult, { ok: true }>
 
-const input = 'h-12 w-full rounded-pop border-2 border-tinta bg-white px-3.5 text-[15px] outline-none focus:border-fucsia aria-[invalid=true]:border-fucsia'
+const input = 'h-12 w-full rounded-pop border border-black/[0.06] bg-white px-3.5 text-[15px] outline-none focus:border-fucsia aria-[invalid=true]:border-fucsia'
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
@@ -118,7 +118,7 @@ export function CheckoutForm({
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <section className="space-y-2.5">
-        <h2 className="font-display text-xl font-extrabold tracking-tight">¿Cómo lo recibes?</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">¿Cómo lo recibes?</h2>
         <DeliveryOptions value={delivery} onChange={setDelivery} freeDelivery={free} />
 
         {delivery === 'domicilio' && (
@@ -143,7 +143,7 @@ export function CheckoutForm({
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-extrabold tracking-tight">Tus datos</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">Tus datos</h2>
         <Field id="nombre" label="Nombre" error={errors.nombre}>
           <input id="nombre" className={input} value={f.nombre} onChange={set('nombre')} autoComplete="name" aria-invalid={!!errors.nombre} />
         </Field>
@@ -183,17 +183,17 @@ export function CheckoutForm({
       {errors.aceptaDatos && <p className="-mt-3 text-xs font-semibold text-fucsia">{errors.aceptaDatos}</p>}
 
       {notice && (
-        <p role="alert" className="rounded-pop border-2 border-fucsia bg-rosa p-3 text-sm font-semibold">
+        <p role="alert" className="rounded-pop border border-rojo/30 bg-rosa p-3 text-sm font-semibold">
           {notice}
         </p>
       )}
 
-      <div className="sticky bottom-3 space-y-2 rounded-[20px] bg-tinta p-3 text-white shadow-[0_10px_30px_rgba(29,15,43,.35)]">
-        <p className="text-center font-display text-lg font-extrabold">{delivery ? totalLabel(delivery, subtotal, free) : `Subtotal ${formatCOP(subtotal)}`}</p>
+      <div className="sticky bottom-3 space-y-2 rounded-[20px] bg-white p-3 shadow-[0_-6px_24px_rgba(17,17,17,.08)]">
+        <p className="text-center font-display text-lg font-bold">{delivery ? totalLabel(delivery, subtotal, free) : `Subtotal ${formatCOP(subtotal)}`}</p>
         <button
           type="submit"
           disabled={!canSend}
-          className="flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-amarillo font-display text-base font-extrabold text-tinta transition active:scale-[.98] disabled:opacity-40"
+          className="flex h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-fucsia text-base font-bold text-white transition active:scale-[.98] disabled:opacity-40"
         >
           <WhatsAppIcon /> {sending ? 'Enviando…' : 'Pedir por WhatsApp'}
         </button>

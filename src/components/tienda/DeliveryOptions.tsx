@@ -20,13 +20,13 @@ export function DeliveryOptions({ value, onChange, freeDelivery }: { value: Deli
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className={`flex items-center gap-3 rounded-pop border-2 border-tinta p-3 text-left transition ${on ? 'bg-amarillo shadow-pop' : 'bg-white'}`}
+            className={`flex items-center gap-3 rounded-pop border border-black/[0.06] p-3 text-left transition ${on ? 'border-fucsia bg-lila' : 'bg-white'}`}
           >
-            <span className={`grid size-5 shrink-0 place-items-center rounded-full border-2 border-tinta ${on ? 'bg-tinta' : ''}`}>
-              {on && <span className="size-2 rounded-full bg-amarillo" />}
+            <span className={`grid size-5 shrink-0 place-items-center rounded-full border border-black/[0.06] ${on ? 'border-fucsia bg-fucsia' : 'border-black/20'}`}>
+              {on && <span className="size-2 rounded-full bg-white" />}
             </span>
             <span>
-              <span className="block font-display text-[15px] font-extrabold leading-tight">{o.title}</span>
+              <span className="block font-display text-[15px] font-bold leading-tight">{o.title}</span>
               <span className="text-xs text-tinta/70">{o.value === 'domicilio' && freeDelivery ? '¡Gratis!' : o.hint}</span>
             </span>
           </button>

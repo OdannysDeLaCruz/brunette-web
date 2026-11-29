@@ -18,7 +18,7 @@ export function FreeDeliveryBar({
 
   if (settings.mode === 'always') {
     return (
-      <div className={`rounded-pop border-2 border-tinta bg-menta px-3 py-2 text-xs font-bold ${className}`}>
+      <div className={`rounded-xl bg-menta px-3 py-2 text-exito text-xs font-bold ${className}`}>
         <span aria-hidden>🛵 </span>
         <span>Domicilio gratis en Valledupar</span>
       </div>
@@ -29,7 +29,7 @@ export function FreeDeliveryBar({
   if (!s.showBar) return null
   const pct = Math.round(s.progress * 100)
   return (
-    <div className={`rounded-pop border-2 border-tinta bg-white px-3 py-2 ${className}`}>
+    <div className={`rounded-xl bg-lila px-3 py-2 text-fucsia ${className}`}>
       <p className="text-xs font-bold">{s.applies ? '¡Tu domicilio es gratis!' : `🛵 Te faltan ${formatCOP(s.remaining)} para domicilio gratis`}</p>
       <div
         role="progressbar"
@@ -37,7 +37,7 @@ export function FreeDeliveryBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className="mt-1.5 h-2 overflow-hidden rounded-full bg-rosa"
+        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/80"
       >
         <div className={`h-full rounded-full transition-all ${s.applies ? 'bg-exito' : 'bg-fucsia'}`} style={{ width: `${pct}%` }} />
       </div>

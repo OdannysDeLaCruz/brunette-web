@@ -27,7 +27,7 @@ export function ProductImage({
       <div data-testid="product-placeholder" role="img" aria-label={alt} className={`absolute inset-0 grid place-items-center ${className}`}>
         <div className="flex h-[70%] w-[34%] flex-col items-center">
           <div className="h-[18%] w-[70%] rounded-t-md bg-tinta" />
-          <div className="w-full flex-1 rounded-xl border-2 border-tinta" style={{ background: `linear-gradient(90deg, ${c}, color-mix(in srgb, ${c} 70%, white) 50%, ${c})` }} />
+          <div className="w-full flex-1 rounded-xl border border-black/[0.06]" style={{ background: `linear-gradient(90deg, ${c}, color-mix(in srgb, ${c} 70%, white) 50%, ${c})` }} />
         </div>
       </div>
     )

@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 const chip = (on: boolean) =>
-  `shrink-0 rounded-full border-2 border-tinta px-3 py-1.5 text-xs font-bold transition ${on ? 'bg-tinta text-white' : 'bg-white'}`
+  `shrink-0 rounded-full border border-black/[0.06] px-3 py-1.5 text-xs font-bold transition ${on ? 'border-fucsia bg-fucsia text-white' : 'bg-suave border-transparent'}`
 
 export function Filters({ familias }: { familias: string[] }) {
   const router = useRouter()
@@ -34,7 +34,7 @@ export function Filters({ familias }: { familias: string[] }) {
             aria-label="Ordenar"
             value={params.get('orden') ?? 'relevancia'}
             onChange={(e) => set('orden', e.target.value === 'relevancia' ? null : e.target.value)}
-            className="rounded-full border-2 border-tinta bg-white px-2.5 py-1.5 font-bold"
+            className="rounded-full border border-black/[0.06] bg-white px-2.5 py-1.5 font-bold"
           >
             <option value="relevancia">Relevancia</option>
             <option value="precio_asc">Menor precio</option>

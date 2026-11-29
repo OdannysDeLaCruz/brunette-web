@@ -8,13 +8,13 @@ export function WholesaleCta({ phone, message }: { phone: string; message: strin
       href={whatsappUrl(phone, message)}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-between gap-3 rounded-pop-lg border-2 border-tinta bg-lila p-4 shadow-pop"
+      className="flex items-center justify-between gap-3 rounded-2xl bg-lila p-4"
     >
       <div>
-        <p className="font-display text-lg font-extrabold leading-tight tracking-tight">¿Eres peinadora o quieres vender por mayor?</p>
+        <p className="font-display text-lg font-bold leading-tight tracking-tight">¿Eres peinadora o quieres vender por mayor?</p>
         <p className="mt-1 text-sm text-tinta/75">Escríbenos y te contamos los precios especiales.</p>
       </div>
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-tinta text-amarillo">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-fucsia text-white">
         <WhatsAppIcon />
       </span>
     </a>

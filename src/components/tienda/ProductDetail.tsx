@@ -54,88 +54,90 @@ export function ProductDetail({ p }: { p: ProductDetailData }) {
     setAdded(r.added > 0 ? 'ok' : 'max')
   }
 
+  const availTone = availability.kind === 'in_stock' ? 'text-exito' : availability.kind === 'backorder' ? 'text-[#c27a00]' : 'text-gris'
+
   return (
-    <div className="pb-32">
-      <div className="relative aspect-square max-h-[60vh] w-full overflow-hidden rounded-b-[34px] border-b-2 border-tinta bg-amarillo sm:mx-auto sm:mt-4 sm:max-w-xl sm:rounded-[34px] sm:border-2">
+    <div className="pb-28">
+      <div className="relative aspect-square max-h-[56vh] w-full overflow-hidden bg-rosa sm:mx-auto sm:mt-4 sm:max-w-xl sm:rounded-3xl">
         <Gallery images={images} alt={p.name} tone={v.swatchHex} kind={p.categorySlug === 'trenzas' ? 'hair' : 'other'} />
         <Link
           href={p.categorySlug ? `/categoria/${p.categorySlug}` : '/'}
           aria-label="Volver"
-          className="absolute left-4 top-4 grid size-10 place-items-center rounded-xl border-2 border-tinta bg-white"
+          className="absolute left-4 top-4 grid size-10 place-items-center rounded-xl bg-white shadow-pop-sm"
         >
           <ArrowLeftIcon />
         </Link>
-        {p.pct > 0 && (
-          <Sticker tone="fucsia" rotate={6} className="absolute right-4 top-5 text-sm">
-            -{p.pct}%
-          </Sticker>
-        )}
       </div>
 
-      <div className="mx-auto max-w-xl space-y-4 px-4 pt-5">
+      <div className="relative mx-auto -mt-5 max-w-xl space-y-4 rounded-t-3xl bg-white px-4 pt-5 sm:mt-0">
         <div>
-          {p.categoryName && <p className="text-xs font-bold uppercase tracking-widest text-fucsia">{p.categoryName}</p>}
-          <h1 className="mt-1 font-display text-[28px] font-extrabold leading-none tracking-tighter">{p.name}</h1>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-extrabold">{formatCOP(v.finalPrice)}</span>
+          {p.categoryName && <p className="text-xs font-semibold text-gris">{p.categoryName}</p>}
+          <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight">{p.name}</h1>
+          <div className="mt-1.5 flex items-center gap-2">
+            <span className="text-[22px] font-bold">{formatCOP(v.finalPrice)}</span>
             {v.originalPrice > v.finalPrice && <s className="text-sm text-gris">{formatCOP(v.originalPrice)}</s>}
-            {p.peso_g && <span className="text-xs text-gris">· {p.peso_g} g</span>}
+            {p.pct > 0 && <Sticker rotate={0}>-{p.pct}%</Sticker>}
           </div>
         </div>
 
         {p.hasColors && (
           <div className="space-y-2">
-            <p className="text-sm">
-              Color: <b>{[v.label, v.colorName && v.colorName !== v.label ? v.colorName : null].filter(Boolean).join(' · ')}</b>
+            <p className="text-xs font-semibold text-gris">
+              Color: <b className="text-tinta">{[v.label, v.colorName && v.colorName !== v.label ? v.colorName : null].filter(Boolean).join(' · ')}</b>
             </p>
             <VariantPicker variants={p.variants} value={v.id} onChange={choose} />
           </div>
         )}
 
-        <p className={`text-sm font-bold ${availability.kind === 'in_stock' ? 'text-exito' : availability.kind === 'backorder' ? 'text-[#b36b00]' : 'text-gris'}`}>
-          <span aria-hidden>● </span>
-          <span>{availabilityLabel(availability)}</span>
-        </p>
-
-        {!soldOut && (
-          <div className="flex items-center gap-3">
-            <QtyStepper value={qty} onChange={setQty} max={max} />
-            {max != null && qty >= max && <span className="text-sm font-bold text-fucsia">Solo quedan {max}</span>}
+        <div className="grid grid-cols-3 gap-2">
+          {p.peso_g && (
+            <div className="rounded-xl bg-suave p-2.5 text-[11px] text-gris">
+              <b className="block text-sm text-tinta">{p.peso_g} g</b>Peso
+            </div>
+          )}
+          <div className={`col-span-2 rounded-xl bg-suave p-2.5 text-sm font-bold ${availTone}`}>
+            <span aria-hidden>● </span>
+            <span>{availabilityLabel(availability)}</span>
+            {max != null && qty >= max && !soldOut && <span className="block text-xs font-semibold text-fucsia">Solo quedan {max}</span>}
           </div>
-        )}
+        </div>
 
         {p.descripcion && (
-          <div className="text-[15px] leading-relaxed text-tinta/85">
+          <div className="text-[14px] leading-relaxed text-tinta/75">
             <p>{text}</p>
             {longText && (
-              <button type="button" onClick={() => setExpanded((x) => !x)} className="mt-1 font-bold text-fucsia">
+              <button type="button" onClick={() => setExpanded((x) => !x)} className="mt-1 font-semibold text-fucsia">
                 {expanded ? 'Ver menos' : 'Ver más'}
               </button>
             )}
           </div>
         )}
 
-        <p className="rounded-pop bg-menta px-3 py-2 text-xs font-semibold">Domicilio en Valledupar · Recoge en tienda · Envíos a corregimientos</p>
+        <p className="rounded-xl bg-menta px-3 py-2 text-xs font-semibold text-exito">Domicilio en Valledupar · Recoge en tienda · Envíos a corregimientos</p>
+
+        {added && (
+          <p className={`rounded-xl px-3 py-2 text-sm font-semibold ${added === 'ok' ? 'bg-lila text-fucsia' : 'bg-suave text-tinta'}`}>
+            {added === 'ok' ? (
+              <Link href="/carrito">✓ Agregado al carrito · Ver carrito →</Link>
+            ) : (
+              'Ya tienes todo el stock disponible en tu carrito'
+            )}
+          </p>
+        )}
       </div>
 
-      <div className="fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-[20px] bg-tinta p-2 pl-4 text-white shadow-[0_10px_30px_rgba(29,15,43,.35)]">
-        {added === 'ok' ? (
-          <Link href="/carrito" className="font-display text-sm font-extrabold text-amarillo">
-            ✓ Agregado · Ver carrito →
-          </Link>
-        ) : added === 'max' ? (
-          <span className="text-sm font-bold text-amarillo">Ya tienes todo el stock en tu carrito</span>
-        ) : (
-          <span className="font-display text-xl font-extrabold">{formatCOP(v.finalPrice * qty)}</span>
-        )}
-        <button
-          type="button"
-          onClick={add}
-          disabled={soldOut}
-          className="rounded-[14px] bg-amarillo px-5 py-3 font-display text-sm font-extrabold text-tinta transition active:scale-95 disabled:opacity-40"
-        >
-          Agregar +
-        </button>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.04] bg-white/95 px-4 pb-5 pt-3 shadow-[0_-6px_24px_rgba(17,17,17,.06)] backdrop-blur">
+        <div className="mx-auto flex max-w-xl gap-2.5">
+          {!soldOut && <QtyStepper value={qty} onChange={setQty} max={max} />}
+          <button
+            type="button"
+            onClick={add}
+            disabled={soldOut}
+            className="h-11 flex-1 rounded-xl bg-fucsia text-sm font-bold text-white transition active:scale-[.98] disabled:bg-suave disabled:text-gris"
+          >
+            Agregar · {formatCOP(v.finalPrice * qty)}
+          </button>
+        </div>
       </div>
     </div>
   )

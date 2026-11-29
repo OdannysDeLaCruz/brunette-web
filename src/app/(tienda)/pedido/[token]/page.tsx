@@ -27,11 +27,11 @@ async function Pedido({ params }: { params: PageProps<'/pedido/[token]'>['params
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 pt-6">
       <OpenWhatsApp token={token} />
-      <div className="relative overflow-hidden rounded-pop-lg border-2 border-tinta bg-fucsia p-6 text-white shadow-pop">
-        <Sticker tone="tinta" rotate={-3}>
+      <div className="relative overflow-hidden rounded-pop-lg border border-black/[0.06] bg-fucsia p-6 text-white shadow-pop">
+        <Sticker tone="tinta">
           Pedido #{o.codigo}
         </Sticker>
-        <h1 className="mt-3 font-display text-3xl font-extrabold leading-none tracking-tighter">¡Tu pedido #{o.codigo} está listo!</h1>
+        <h1 className="mt-3 font-display text-3xl font-bold leading-none tracking-tight">¡Tu pedido #{o.codigo} está listo!</h1>
         <p className="mt-2 text-sm">Te respondemos por WhatsApp para confirmar disponibilidad y entrega.</p>
       </div>
       {s.whatsapp && (
@@ -39,12 +39,12 @@ async function Pedido({ params }: { params: PageProps<'/pedido/[token]'>['params
           href={whatsappUrl(s.whatsapp, `¡Hola! Te escribo por mi pedido #${o.codigo}`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-pop border-2 border-tinta bg-amarillo p-3 font-display font-extrabold shadow-pop"
+          className="flex items-center justify-center gap-2 rounded-pop border border-black/[0.06] bg-amarillo p-3 font-display font-bold shadow-pop"
         >
           <WhatsAppIcon /> Si WhatsApp no se abrió, toca aquí
         </a>
       )}
-      <div className="rounded-pop-lg border-2 border-tinta bg-white p-4">
+      <div className="rounded-pop-lg border border-black/[0.06] bg-white p-4">
         <ul className="divide-y divide-tinta/10">
           {o.items.map((i, k) => (
             <li key={k} className="flex justify-between gap-3 py-2 text-sm">
@@ -57,9 +57,9 @@ async function Pedido({ params }: { params: PageProps<'/pedido/[token]'>['params
             </li>
           ))}
         </ul>
-        <p className="mt-3 border-t-2 border-tinta pt-3 text-sm">{entregas[o.deliveryType]}
+        <p className="mt-3 border-t border-black/[0.06] pt-3 text-sm">{entregas[o.deliveryType]}
           {o.freeDelivery && o.deliveryType === "domicilio" && " · ¡gratis!"}</p>
-        <p className="font-display text-lg font-extrabold">{totalLabel(o.deliveryType, o.subtotal, o.freeDelivery)}</p>
+        <p className="font-display text-lg font-bold">{totalLabel(o.deliveryType, o.subtotal, o.freeDelivery)}</p>
       </div>
       <Link href="/" className="block text-center font-bold text-fucsia">
         Seguir comprando

@@ -8,7 +8,7 @@ export default async function CarritoPage() {
   const s = await getStoreSettings()
   return (
     <div className="pb-6">
-      <h1 className="px-4 pb-4 pt-4 font-display text-3xl font-extrabold tracking-tighter">Tu carrito</h1>
+      <h1 className="px-4 pb-4 pt-4 font-display text-3xl font-bold tracking-tight">Tu carrito</h1>
       <CartView
         store={{
           direccion: s.direccion,

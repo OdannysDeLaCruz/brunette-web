@@ -22,7 +22,7 @@ export function Footer({ s }: { s: StoreSettings }) {
             <p className="flex gap-2 text-sm"><ClockIcon className="shrink-0" /> {s.horario}</p>
           )}
           {s.maps_url && (
-            <a href={s.maps_url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-amarillo px-4 py-1.5 font-display text-sm font-extrabold text-tinta">
+            <a href={s.maps_url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-amarillo px-4 py-1.5 font-display text-sm font-bold text-tinta">
               Cómo llegar
             </a>
           )}

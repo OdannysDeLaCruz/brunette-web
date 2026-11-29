@@ -23,8 +23,8 @@ export async function CatalogResults({ filter, emptyText }: { filter: CatalogFil
           ))}
         </ul>
       ) : (
-        <div className="mx-4 mt-6 rounded-pop-lg border-2 border-dashed border-tinta/30 p-8 text-center">
-          <p className="font-display text-lg font-extrabold">{emptyText}</p>
+        <div className="mx-4 mt-6 rounded-pop-lg border-2 border-dashed border-black/10 p-8 text-center">
+          <p className="font-display text-lg font-bold">{emptyText}</p>
           <p className="mt-1 text-sm text-gris">Prueba con otra palabra o quita algún filtro.</p>
         </div>
       )}

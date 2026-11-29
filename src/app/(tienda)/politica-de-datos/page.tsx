@@ -8,7 +8,7 @@ export default async function PoliticaPage() {
   const custom = s.politica_datos.trim()
   return (
     <article className="mx-auto max-w-2xl space-y-4 px-4 py-6 text-[15px] leading-relaxed">
-      <h1 className="font-display text-3xl font-extrabold tracking-tighter">Política de tratamiento de datos personales</h1>
+      <h1 className="font-display text-3xl font-bold tracking-tight">Política de tratamiento de datos personales</h1>
       {custom ? (
         custom.split(/\n{2,}/).map((p, i) => (
           <p key={i} className="whitespace-pre-line">
@@ -17,7 +17,7 @@ export default async function PoliticaPage() {
         ))
       ) : (
         <>
-          <p className="rounded-pop border-2 border-fucsia bg-rosa p-3 text-sm font-bold">
+          <p className="rounded-pop border border-rojo/30 bg-rosa p-3 text-sm font-bold">
             BORRADOR — reemplazar por la política de la empresa (Admin → Ajustes).
           </p>
           <p>

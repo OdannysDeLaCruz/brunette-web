@@ -34,7 +34,7 @@ export function QuickAdd({ p }: { p: ProductSummary }) {
         setFlash(r.added > 0 ? 'ok' : 'max')
         setTimeout(() => setFlash(null), 1200)
       }}
-      className={`grid size-9 place-items-center rounded-xl font-display text-xl font-extrabold text-white transition active:scale-90 ${flash === 'max' ? 'bg-tinta' : flash === 'ok' ? 'bg-exito' : 'bg-fucsia'}`}
+      className={`grid size-9 place-items-center rounded-xl text-xl font-bold shadow-pop-sm transition active:scale-90 ${flash === 'max' ? 'bg-tinta text-white' : flash === 'ok' ? 'bg-exito text-white' : 'bg-white text-fucsia'}`}
     >
       {flash === 'ok' ? '✓' : flash === 'max' ? '!' : '+'}
     </button>

@@ -7,7 +7,7 @@ export function ProductRail({ title, products, href }: { title: string; products
   return (
     <section className="mt-7">
       <div className="mb-2.5 flex items-baseline justify-between px-4">
-        <h2 className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
         {href && (
           <Link href={href} className="text-sm font-bold text-fucsia">
             Ver todo →
