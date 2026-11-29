@@ -3,8 +3,8 @@ import type { CsvRow, RowError } from './columns'
 
 const TRUE = new Set(['si', 'sí', 'yes', 'true', '1', 'x'])
 const FALSE = new Set(['no', 'false', '0'])
-const NUMERIC = ['peso_g', 'precio', 'descuento_pct', 'precio_color', 'stock', 'dias_entrega'] as const
-const BOOL = ['activo', 'nuevo', 'destacado'] as const
+export const NUMERIC_KEYS = ['peso_g', 'precio', 'descuento_pct', 'precio_color', 'stock', 'dias_entrega'] as const
+export const BOOL_KEYS = ['activo', 'nuevo', 'destacado'] as const
 
 export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
   const clean = text.replace(/^﻿/, '')
@@ -27,7 +27,7 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
       return v === '' ? null : v
     }
     let bad = false
-    const num = (k: (typeof NUMERIC)[number]) => {
+    const num = (k: (typeof NUMERIC_KEYS)[number]) => {
       const v = str(k)
       if (v == null) return null
       const n = Number(v.replace(/[$\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, ''))
@@ -38,7 +38,7 @@ export function parseCsv(text: string): { rows: CsvRow[]; errors: RowError[] } {
       }
       return n
     }
-    const bool = (k: (typeof BOOL)[number]) => {
+    const bool = (k: (typeof BOOL_KEYS)[number]) => {
       const v = str(k)?.toLowerCase()
       if (v == null) return null
       if (TRUE.has(v)) return true

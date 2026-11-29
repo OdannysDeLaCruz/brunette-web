@@ -54,6 +54,8 @@ export function SearchBox({ className = '' }: { className?: string }) {
           onFocus={() => setOpen(true)}
           placeholder="¿Qué te vas a hacer hoy?"
           aria-label="Buscar productos"
+          role="combobox"
+          aria-autocomplete="list"
           aria-expanded={show}
           aria-controls="sugerencias"
           autoComplete="off"
