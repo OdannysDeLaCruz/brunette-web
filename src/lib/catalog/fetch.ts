@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { cardPrice, variantPrice } from '@/lib/domain/pricing'
+import { activeDiscountPct, cardPrice, variantPrice } from '@/lib/domain/pricing'
 import { bogotaDate } from '@/lib/domain/time'
 import type { Database } from '@/lib/supabase/types'
 import { variantLabel } from './color'
-import type { CatalogFilter, HomeData, ProductSummary } from './types'
+import type { CatalogFilter, HomeData, ProductDetailData, ProductSummary } from './types'
 
 type Client = SupabaseClient<Database>
 
@@ -21,6 +21,7 @@ type Row = {
   descuento_desde: string | null
   descuento_hasta: string | null
   created_at: string
+  category_id: string | null
   categories: { nombre: string; slug: string } | null
   product_variants: {
     id: string
@@ -124,5 +125,66 @@ export async function fetchHomeData(client: Client, now: Date): Promise<HomeData
     enDescuento: all.filter((x) => x.summary.price.pct > 0).map((x) => x.summary).slice(0, 12),
     nuevos: all.filter((x) => x.summary.nuevo).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((x) => x.summary).slice(0, 12),
     destacados: all.filter((x) => x.destacado).map((x) => x.summary).slice(0, 12),
+  }
+}
+
+export async function fetchProductDetail(
+  client: Client,
+  slug: string,
+  now: Date,
+): Promise<(ProductDetailData & { related: ProductSummary[] }) | null> {
+  const { data, error } = await client
+    .from('products')
+    .select(`${PRODUCT_SELECT}, descripcion, peso_g`)
+    .eq('slug', slug)
+    .eq('activo', true)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const r = data as unknown as Row & { descripcion: string; peso_g: number | null }
+  const variants = r.product_variants.filter((v) => v.activa).sort((a, b) => a.orden - b.orden)
+  if (!variants.length) return null
+
+  const pricing = { precio: r.precio, descuento_pct: r.descuento_pct, descuento_desde: r.descuento_desde, descuento_hasta: r.descuento_hasta }
+  const images = [...r.product_images].sort((a, b) => a.orden - b.orden)
+  const general = images.filter((i) => !i.variant_id).map((i) => i.url)
+
+  let related: ProductSummary[] = []
+  if (r.category_id) {
+    const { data: rel } = await client.from('products').select(PRODUCT_SELECT).eq('activo', true).eq('category_id', r.category_id).neq('id', r.id).limit(12)
+    related = ((rel ?? []) as unknown as Row[])
+      .map((x) => toSummary(x, now))
+      .filter((x): x is Ranked => x !== null)
+      .sort((a, b) => Number(b.destacado) - Number(a.destacado))
+      .slice(0, 4)
+      .map((x) => x.summary)
+  }
+
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.nombre,
+    categoryName: r.categories?.nombre ?? null,
+    categorySlug: r.categories?.slug ?? null,
+    descripcion: r.descripcion,
+    peso_g: r.peso_g,
+    pct: activeDiscountPct(pricing, now),
+    hasColors: !(variants.length === 1 && variants[0].oculta),
+    images: general,
+    variants: variants.map((v) => {
+      const price = variantPrice(pricing, v, now)
+      return {
+        id: v.id,
+        label: variantLabel(v),
+        colorName: v.oculta ? null : v.nombre_color,
+        swatchHex: v.muestra_hex,
+        stock: v.stock,
+        dias_entrega: v.dias_entrega,
+        finalPrice: price.final,
+        originalPrice: price.original,
+        images: images.filter((i) => i.variant_id === v.id).map((i) => i.url),
+      }
+    }),
+    related,
   }
 }

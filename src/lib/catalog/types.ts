@@ -24,6 +24,35 @@ export type ProductSummary = {
   variants: VariantSummary[]
 }
 
+export type DetailVariant = {
+  id: string
+  label: string | null
+  colorName: string | null
+  swatchHex: string | null
+  stock: number
+  dias_entrega: number | null
+  finalPrice: number
+  originalPrice: number
+  images: string[]
+}
+
+export type ProductDetailData = {
+  id: string
+  slug: string
+  name: string
+  categoryName: string | null
+  categorySlug: string | null
+  descripcion: string
+  peso_g: number | null
+  pct: number
+  /** false = variante única oculta: no se muestra selector */
+  hasColors: boolean
+  /** fotos generales (sin variante) */
+  images: string[]
+  variants: DetailVariant[]
+  related?: ProductSummary[]
+}
+
 export type CatalogFilter = {
   categorySlug?: string
   familia?: string

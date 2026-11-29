@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { createPublicSupabase } from '@/lib/supabase/public'
-import { fetchHomeData, fetchProducts } from './fetch'
+import { fetchHomeData, fetchProductDetail, fetchProducts } from './fetch'
 import type { CatalogFilter, Category, HomeData, ProductSummary } from './types'
 
 /** Lecturas públicas cacheadas. El admin invalida con updateTag('catalog'). */
@@ -24,4 +24,19 @@ export async function listProducts(filter: CatalogFilter): Promise<ProductSummar
   cacheTag('catalog')
   cacheLife('hours')
   return fetchProducts(createPublicSupabase(), filter, new Date())
+}
+
+export async function getProductBySlug(slug: string) {
+  'use cache'
+  cacheTag('catalog')
+  cacheLife('hours')
+  return fetchProductDetail(createPublicSupabase(), slug, new Date())
+}
+
+export async function getAllProductSlugs(): Promise<{ slug: string; updated_at: string }[]> {
+  'use cache'
+  cacheTag('catalog')
+  cacheLife('hours')
+  const { data } = await createPublicSupabase().from('products').select('slug, updated_at').eq('activo', true)
+  return data ?? []
 }
