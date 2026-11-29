@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "tienda", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "-p", "3000"], "port": 3000 }
+    { "name": "tienda", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev", "-p", "3000"], "port": 3000 },
+    { "name": "tienda-celular", "runtimeExecutable": "env", "runtimeArgs": ["NEXT_PUBLIC_SUPABASE_URL=http://192.168.1.38:54321", "pnpm", "dev", "-H", "0.0.0.0", "-p", "3000"], "port": 3000 }
   ]
 }
