@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* ===== Tokens de marca (Pop Caribe). Cambia la paleta SOLO aquí. ===== */
+@theme {
+  --color-crema: #fff7ef;
+  --color-tinta: #1d0f2b;
+  --color-fucsia: #ff3d7f;
+  --color-amarillo: #ffe14d;
+  --color-exito: #0aa36b;
+  --color-rosa: #ffd6e5;
+  --color-menta: #c9f2e0;
+  --color-lila: #e3d9ff;
+  --color-gris: #776a7f;
+
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
+
+  --radius-pop: 1rem;
+  --radius-pop-lg: 1.5rem;
+
+  --shadow-pop: 3px 3px 0 var(--color-tinta);
+  --shadow-pop-sm: 2px 2px 0 var(--color-tinta);
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  font-family: var(--font-body);
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
