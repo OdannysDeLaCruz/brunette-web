@@ -291,16 +291,34 @@ isOneToOne: true
             [_ in never]: never
           }
           Functions: {
-            "create_order":
+            "begin_inventory_op":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"create_order":
 { Args: { "payload": Json }; Returns: {
               "codigo": string,"token": string
             }[]
+                           },
+"inventory_adjust":
+{ Args: { "p_cantidad": number,"p_motivo": string,"p_tipo"?: string,"p_variant": string }; Returns: Json
+                           },
+"inventory_entry":
+{ Args: { "payload": Json }; Returns: string
+                           },
+"inventory_revalue":
+{ Args: { "p_costo": number,"p_motivo": string,"p_variant": string }; Returns: undefined
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"require_admin":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"require_staff":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "search_products":
 { Args: { "q": string }; Returns: {
@@ -336,6 +354,9 @@ isOneToOne: true
                            },
 "staff_role":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"weighted_average_cost":
+{ Args: { "p_cost": number,"p_qty": number,"p_stock": number,"p_unit": number }; Returns: number
                            }
           }
           Enums: {
