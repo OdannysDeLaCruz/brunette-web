@@ -37,7 +37,7 @@
 
 ---
 
-### Tarea 1: Proyecto base, sistema visual y herramientas de prueba
+### Task 1: Proyecto base, sistema visual y herramientas de prueba
 
 **Archivos:**
 - Crear: proyecto Next.js en la raíz (`pnpm create next-app@latest . --ts --tailwind --app --src-dir --eslint --import-alias "@/*" --use-pnpm`)
@@ -56,7 +56,7 @@
 - [ ] **Paso 5:** `pnpm vitest run && pnpm build` → PASA y compila.
 - [ ] **Paso 6:** Commit `chore: base Next.js + sistema visual Pop Caribe`.
 
-### Tarea 2: Lógica de dominio pura (dinero, precio, disponibilidad, domicilio, celular)
+### Task 2: Lógica de dominio pura (dinero, precio, disponibilidad, domicilio, celular)
 
 **Archivos:**
 - Crear: `src/lib/domain/money.ts`, `pricing.ts`, `availability.ts`, `delivery.ts`, `phone.ts`, `time.ts`
@@ -114,7 +114,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 4:** `pnpm vitest run src/lib/domain` → PASA.
 - [ ] **Paso 5:** Commit `feat: lógica de dominio (precios, disponibilidad, domicilio, celular)`.
 
-### Tarea 3: Base de datos, RLS y funciones SQL
+### Task 3: Base de datos, RLS y funciones SQL
 
 **Archivos:**
 - Crear: `supabase/config.toml` (`pnpm dlx supabase init`), `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_functions.sql`, `supabase/seed.sql`
@@ -144,7 +144,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 4:** `pnpm dlx supabase db reset && SUPABASE_TEST=1 pnpm test:db` → PASA. Generar `types.ts`.
 - [ ] **Paso 5:** Commit `feat: esquema Supabase, RLS y funciones de pedido/stock/búsqueda`.
 
-### Tarea 4: Carrito persistido con tope de stock
+### Task 4: Carrito persistido con tope de stock
 
 **Archivos:**
 - Crear: `src/lib/cart/store.ts`
@@ -165,7 +165,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: carrito con tope de stock`.
 
-### Tarea 5: Validación del pedido, mensaje de WhatsApp y server action
+### Task 5: Validación del pedido, mensaje de WhatsApp y server action
 
 **Archivos:**
 - Crear: `src/lib/orders/types.ts`, `validate-cart.ts`, `message.ts`, `src/app/actions/create-order.ts`, `src/lib/rate-limit.ts`
@@ -191,7 +191,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: validación de pedido, mensaje WhatsApp y createOrder`.
 
-### Tarea 6: Estructura de la tienda (layout, header, barra de domicilio, pie)
+### Task 6: Estructura de la tienda (layout, header, barra de domicilio, pie)
 
 **Archivos:**
 - Crear: `src/app/(tienda)/layout.tsx`, `src/components/tienda/Header.tsx`, `SearchBox.tsx`, `CartBadge.tsx`, `FreeDeliveryBar.tsx`, `Footer.tsx`, `WholesaleCta.tsx`, `src/lib/catalog/settings.ts`
@@ -209,7 +209,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar según la spec §5 y §6.1 (header fijo, buscador con `shadow-pop` y placeholder "¿Qué te vas a hacer hoy?", pastilla del carrito tinta/amarillo con contador; pie con dirección, horario, "Cómo llegar", WhatsApp, Instagram, datos legales y enlace a `/politica-de-datos`). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: layout de tienda Pop Caribe`.
 
-### Tarea 7: Home y tarjeta de producto
+### Task 7: Home y tarjeta de producto
 
 **Archivos:**
 - Crear: `src/app/(tienda)/page.tsx`, `src/lib/catalog/queries.ts`, `src/components/tienda/BannerCarousel.tsx`, `CategoryGrid.tsx`, `ProductCard.tsx`, `ProductRail.tsx`, `ProductImage.tsx`
@@ -229,7 +229,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar el home según la spec §6.1 (rails "En descuento", "Nuevos", "Lo más pedido 🔥", y el bloque `WholesaleCta`). **Paso 4:** → PASA. Revisar visualmente en `pnpm dev` a 375px contra la opción B de `direcciones-visuales.html`.
 - [ ] **Paso 5:** Commit `feat: home y tarjetas de producto`.
 
-### Tarea 8: Catálogo, categoría y búsqueda
+### Task 8: Catálogo, categoría y búsqueda
 
 **Archivos:**
 - Crear: `src/app/(tienda)/categoria/[slug]/page.tsx`, `src/app/(tienda)/buscar/page.tsx`, `src/components/tienda/Filters.tsx`, `src/app/api/sugerencias/route.ts`
@@ -243,7 +243,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar (cuadrícula de 2 columnas; sugerencias en el `SearchBox` con debounce de 200ms). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: catálogo, filtros y búsqueda`.
 
-### Tarea 9: Detalle de producto
+### Task 9: Detalle de producto
 
 **Archivos:**
 - Crear: `src/app/(tienda)/producto/[slug]/page.tsx`, `src/components/tienda/ProductDetail.tsx` (cliente), `VariantPicker.tsx`, `QtyStepper.tsx`, `Gallery.tsx`, `src/lib/catalog/product.ts`
@@ -265,7 +265,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar según la spec §5 y §6.3 (bloque amarillo con esquinas inferiores redondeadas, pills de color con muestra y código, barra inferior flotante tinta con precio y "Agregar +" amarillo; "También te puede servir" con 4 productos de la categoría). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: detalle de producto`.
 
-### Tarea 10: Carrito, checkout, confirmación y política de datos
+### Task 10: Carrito, checkout, confirmación y política de datos
 
 **Archivos:**
 - Crear: `src/app/(tienda)/carrito/page.tsx`, `src/components/tienda/CheckoutForm.tsx`, `DeliveryOptions.tsx`, `src/app/(tienda)/pedido/[token]/page.tsx`, `src/app/(tienda)/politica-de-datos/page.tsx`, `src/lib/orders/public.ts`
@@ -288,7 +288,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 5:** `pnpm vitest run && pnpm exec playwright test` → PASA.
 - [ ] **Paso 6:** Commit `feat: carrito, checkout por WhatsApp y confirmación`.
 
-### Tarea 11: Acceso al admin y panel
+### Task 11: Acceso al admin y panel
 
 **Archivos:**
 - Crear: `src/middleware.ts`, `src/app/admin/login/page.tsx`, `src/app/admin/(protegido)/layout.tsx`, `src/app/admin/(protegido)/page.tsx`, `src/lib/admin/auth.ts`, `src/lib/admin/dashboard.ts`, `scripts/create-admin.ts`
@@ -301,7 +301,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar (navegación del admin: Panel, Pedidos, Productos, Categorías, Importar CSV, Banners, Ajustes; sin registro público). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: acceso admin y panel`.
 
-### Tarea 12: Admin de productos, colores, fotos y categorías
+### Task 12: Admin de productos, colores, fotos y categorías
 
 **Archivos:**
 - Crear: `src/app/admin/(protegido)/productos/page.tsx`, `productos/[id]/page.tsx`, `productos/nuevo/page.tsx`, `productos/actions.ts`, `categorias/page.tsx`, `categorias/actions.ts`, `src/components/admin/ProductForm.tsx`, `VariantEditor.tsx`, `ImageUploader.tsx`, `QuickEditCell.tsx`, `src/lib/admin/slug.ts`, `src/lib/admin/images.ts`
@@ -320,7 +320,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar (lista con búsqueda y filtros; edición en línea de stock y precio; formulario con colores, fotos por color con orden por arrastre, descuento con fechas y banderas nuevo/destacado/activo; categorías con imagen y orden). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: admin de productos y categorías`.
 
-### Tarea 13: Importar y exportar CSV
+### Task 13: Importar y exportar CSV
 
 **Archivos:**
 - Crear: `src/lib/csv/columns.ts`, `parse.ts`, `plan-import.ts`, `export.ts`, `src/app/admin/(protegido)/importar/page.tsx`, `importar/actions.ts`
@@ -340,7 +340,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar (la página tiene una plantilla descargable, la subida, una vista previa con conteos y errores, y "Aplicar"; el botón "Exportar catálogo" descarga un CSV con BOM UTF-8 para que Excel muestre bien las tildes). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: importar/exportar catálogo por CSV`.
 
-### Tarea 14: Admin de pedidos
+### Task 14: Admin de pedidos
 
 **Archivos:**
 - Crear: `src/app/admin/(protegido)/pedidos/page.tsx`, `pedidos/[id]/page.tsx`, `pedidos/actions.ts`, `src/components/admin/OrderStatusControl.tsx`
@@ -356,7 +356,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar (lista con pestañas por estado y búsqueda por código, nombre o celular; el detalle muestra cliente, entrega, ítems con la marca de bajo pedido, valor de envío, nota interna y "Abrir chat" con `wa.me` al celular de la clienta). **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: admin de pedidos con estados y stock`.
 
-### Tarea 15: Admin de banners y ajustes
+### Task 15: Admin de banners y ajustes
 
 **Archivos:**
 - Crear: `src/app/admin/(protegido)/banners/page.tsx`, `banners/actions.ts`, `ajustes/page.tsx`, `ajustes/actions.ts`, `src/components/admin/SettingsForm.tsx`
@@ -369,7 +369,7 @@ expect(normalizeColombianMobile('12345')).toBeNull(); expect(normalizeColombianM
 - [ ] **Paso 2:** → FALLA. **Paso 3:** Implementar. **Paso 4:** → PASA.
 - [ ] **Paso 5:** Commit `feat: admin de banners y ajustes`.
 
-### Tarea 16: SEO, pulido y despliegue
+### Task 16: SEO, pulido y despliegue
 
 **Archivos:**
 - Crear: `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/opengraph-image.tsx`, `README.md`
