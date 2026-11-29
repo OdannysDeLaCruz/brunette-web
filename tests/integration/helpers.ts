@@ -72,3 +72,8 @@ export function orderPayload(items: { product_id: string; variant_id: string; ca
     items: items.map((i) => ({ ...i, nombre: 'Producto', color: '1B', precio_unitario: 18900, bajo_pedido: i.bajo_pedido ?? false, dias_entrega: i.bajo_pedido ? 5 : null })),
   }
 }
+
+/** Cierra cualquier caja abierta (solo una puede estar abierta a la vez en toda la base). */
+export async function closeAnyOpenCash() {
+  await service().from('cash_sessions').update({ cerrada_at: new Date().toISOString(), nota: 'cerrada por pruebas' }).is('cerrada_at', null)
+}

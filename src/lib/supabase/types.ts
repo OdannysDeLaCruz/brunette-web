@@ -37,6 +37,40 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"cash_movements": {
+                  Row: {
+                    "cash_session_id": string,"created_at": string,"id": string,"monto": number,"motivo": string,"tipo": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cash_session_id": string,"created_at"?: string,"id"?: string,"monto": number,"motivo": string,"tipo": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "cash_session_id"?: string,"created_at"?: string,"id"?: string,"monto"?: number,"motivo"?: string,"tipo"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_movements_cash_session_id_fkey"
+      columns: ["cash_session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_sessions": {
+                  Row: {
+                    "abierta_at": string,"abierta_por": string,"base_inicial": number,"cerrada_at": string | null,"cerrada_por": string | null,"corregida_at": string | null,"corregida_por": string | null,"daviplata_contado": number | null,"daviplata_esperado": number | null,"diferencia": number | null,"efectivo_contado": number | null,"efectivo_esperado": number | null,"id": string,"nequi_contado": number | null,"nequi_esperado": number | null,"nota": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "abierta_at"?: string,"abierta_por": string,"base_inicial": number,"cerrada_at"?: string | null,"cerrada_por"?: string | null,"corregida_at"?: string | null,"corregida_por"?: string | null,"daviplata_contado"?: number | null,"daviplata_esperado"?: number | null,"diferencia"?: number | null,"efectivo_contado"?: number | null,"efectivo_esperado"?: number | null,"id"?: string,"nequi_contado"?: number | null,"nequi_esperado"?: number | null,"nota"?: string | null
+                  }
+                  Update: {
+                    "abierta_at"?: string,"abierta_por"?: string,"base_inicial"?: number,"cerrada_at"?: string | null,"cerrada_por"?: string | null,"corregida_at"?: string | null,"corregida_por"?: string | null,"daviplata_contado"?: number | null,"daviplata_esperado"?: number | null,"diferencia"?: number | null,"efectivo_contado"?: number | null,"efectivo_esperado"?: number | null,"id"?: string,"nequi_contado"?: number | null,"nequi_esperado"?: number | null,"nota"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"categories": {
                   Row: {
                     "activa": boolean,"created_at": string,"id": string,"imagen_url": string | null,"nombre": string,"orden": number,"slug": string
@@ -294,6 +328,24 @@ isOneToOne: true
             "begin_inventory_op":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"cash_close":
+{ Args: { "p_daviplata"?: number,"p_efectivo_contado": number,"p_nequi"?: number,"p_nota"?: string }; Returns: Json
+                           },
+"cash_correct":
+{ Args: { "p_efectivo_contado": number,"p_nota": string,"p_session": string }; Returns: undefined
+                           },
+"cash_open":
+{ Args: { "p_base": number }; Returns: string
+                           },
+"cash_summary":
+{ Args: { "p_session"?: string }; Returns: Json
+                           },
+"cash_totals":
+{ Args: { "p_session": string }; Returns: Json
+                           },
+"cash_withdraw":
+{ Args: { "p_monto": number,"p_motivo": string,"p_tipo": string }; Returns: string
+                           },
 "create_order":
 { Args: { "payload": Json }; Returns: {
               "codigo": string,"token": string
@@ -313,6 +365,9 @@ isOneToOne: true
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"open_cash_session":
+{ Args: { "p_lock"?: boolean }; Returns: string
                            },
 "require_admin":
 { Args: Record<PropertyKey, never>; Returns: undefined
