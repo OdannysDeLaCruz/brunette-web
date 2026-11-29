@@ -15,7 +15,7 @@ async function stocked(opts: { stock: number; costo: number; precio?: number; pe
   const { product, variant } = await makeProduct({ stock: 0, precio: opts.precio ?? 18900 })
   const s = service()
   if (opts.peinadora !== undefined || opts.mayorista !== undefined)
-    await s.from('products').update({ precio_peinadora: opts.peinadora ?? null, precio_mayorista: opts.mayorista ?? null }).eq('id', product.id)
+    await s.from('product_special_prices').upsert({ product_id: product.id, precio_peinadora: opts.peinadora ?? null, precio_mayorista: opts.mayorista ?? null })
   const a = await adminClient()
   if (opts.stock > 0)
     await a.rpc('inventory_entry', { payload: { idempotency_key: randomUUID(), items: [{ variant_id: variant.id, cantidad: opts.stock, costo_unitario: opts.costo }] } })

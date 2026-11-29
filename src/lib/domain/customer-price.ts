@@ -27,3 +27,12 @@ export function withinCap(list: number, charged: number, rol: 'admin' | 'vendedo
   if (rol === 'admin') return true
   return discountPct(list, charged) <= capPct
 }
+
+/** Fila embebida de product_special_prices (privada: solo admin y vendedoras; para el público llega null). */
+export type SpecialPricesRow = SpecialPrices | SpecialPrices[] | null | undefined
+
+/** Aplana el embebido de product_special_prices a { precio_peinadora, precio_mayorista } (null = precio público). */
+export function specialPricesOf(row: SpecialPricesRow): SpecialPrices {
+  const r = Array.isArray(row) ? row[0] : row
+  return { precio_peinadora: r?.precio_peinadora ?? null, precio_mayorista: r?.precio_mayorista ?? null }
+}

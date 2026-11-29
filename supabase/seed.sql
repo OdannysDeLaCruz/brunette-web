@@ -77,9 +77,9 @@ insert into public.banners (titulo, subtitulo, sticker, enlace, orden) values
   ('Tu base, tu tono', 'Nuevos tonos para pieles morenas', '¡Nuevo!', '/categoria/maquillaje', 2);
 
 -- Precios especiales del local (POS)
-update public.products set precio_peinadora = 15000, precio_mayorista = 13500 where slug = 'cabello-jumbo-premium';
-update public.products set precio_peinadora = 20000, precio_mayorista = 18500 where slug = 'ombre-miel-1b-27';
-update public.products set precio_peinadora = 70, precio_mayorista = 62 where slug = 'pelo-pesado';
+insert into public.product_special_prices (product_id, precio_peinadora, precio_mayorista)
+select p.id, x.peinadora, x.mayorista from public.products p
+join (values ('cabello-jumbo-premium', 15000, 13500), ('ombre-miel-1b-27', 20000, 18500), ('pelo-pesado', 70, 62)) as x(slug, peinadora, mayorista) on x.slug = p.slug;
 
 -- Costos promedio de ejemplo (por unidad; Pelo Pesado por gramo). Algunas variantes quedan "sin costo" a propósito.
 insert into public.variant_costs (variant_id, costo_promedio)

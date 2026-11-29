@@ -62,7 +62,8 @@ $$;
 create or replace function public.list_price(p public.products, v_precio int, p_tipo text) returns numeric
 language sql stable as $$
   select coalesce(
-    case p_tipo when 'peinadora' then p.precio_peinadora when 'mayorista' then p.precio_mayorista end::numeric,
+    (select case p_tipo when 'peinadora' then sp.precio_peinadora when 'mayorista' then sp.precio_mayorista end::numeric
+     from public.product_special_prices sp where sp.product_id = p.id),
     public.public_price(p, v_precio)
   )
 $$;

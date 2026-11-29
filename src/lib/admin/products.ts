@@ -131,8 +131,6 @@ export async function saveProductCore(client: SupabaseClient, raw: ProductFormDa
     unidad: d.unidad ?? 'unidad',
     minimo: d.minimo ?? 1,
     salto: d.salto ?? 1,
-    ...(d.precio_peinadora !== undefined && { precio_peinadora: d.precio_peinadora }),
-    ...(d.precio_mayorista !== undefined && { precio_mayorista: d.precio_mayorista }),
   }
 
   let productId = d.id
@@ -147,6 +145,15 @@ export async function saveProductCore(client: SupabaseClient, raw: ProductFormDa
     const { data, error } = await client.from('products').insert({ ...fields, slug }).select('id').single()
     if (error || !data) return { ok: false, errors: { form: 'No se pudo crear el producto.' } }
     productId = data.id as string
+  }
+
+  // precios del local: tabla privada (el público no la puede leer)
+  if (d.precio_peinadora !== undefined || d.precio_mayorista !== undefined) {
+    const special: Record<string, unknown> = { product_id: productId }
+    if (d.precio_peinadora !== undefined) special.precio_peinadora = d.precio_peinadora
+    if (d.precio_mayorista !== undefined) special.precio_mayorista = d.precio_mayorista
+    const { error } = await client.from('product_special_prices').upsert(special, { onConflict: 'product_id' })
+    if (error) return { ok: false, errors: { form: 'No se pudieron guardar los precios de peinadora y mayorista.' } }
   }
 
   const { data: existing } = await client.from('product_variants').select('id, oculta').eq('product_id', productId)

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { listPrice, type CustomerType } from '@/lib/domain/customer-price'
+import { listPrice, specialPricesOf, type CustomerType, type SpecialPricesRow } from '@/lib/domain/customer-price'
 import type { Unit } from '@/lib/domain/units'
 
 export type PosVariant = {
@@ -32,14 +32,13 @@ type ProductRow = {
   descuento_pct: number | null
   descuento_desde: string | null
   descuento_hasta: string | null
-  precio_peinadora: number | null
-  precio_mayorista: number | null
+  product_special_prices: SpecialPricesRow
   product_images: { url: string; orden: number; variant_id: string | null }[]
   product_variants: { id: string; nombre_color: string | null; codigo_color: string | null; muestra_hex: string | null; precio: number | null; stock: number; orden: number; activa: boolean; oculta: boolean }[]
 }
 
 const SELECT =
-  'id, nombre, unidad, minimo, salto, precio, descuento_pct, descuento_desde, descuento_hasta, precio_peinadora, precio_mayorista, product_images(url, orden, variant_id), product_variants(id, nombre_color, codigo_color, muestra_hex, precio, stock, orden, activa, oculta)'
+  'id, nombre, unidad, minimo, salto, precio, descuento_pct, descuento_desde, descuento_hasta, product_special_prices(precio_peinadora, precio_mayorista), product_images(url, orden, variant_id), product_variants(id, nombre_color, codigo_color, muestra_hex, precio, stock, orden, activa, oculta)'
 
 /**
  * Productos para el POS: precios de lista de los tres tipos de cliente y stock.
@@ -51,8 +50,9 @@ export async function fetchPosProducts(client: SupabaseClient, ids: string[], no
   if (error) throw error
   const byId = new Map(((data ?? []) as unknown as ProductRow[]).map((p) => [p.id, p]))
   return ids.flatMap((id) => {
-    const p = byId.get(id)
-    if (!p) return []
+    const row = byId.get(id)
+    if (!row) return []
+    const p = { ...row, ...specialPricesOf(row.product_special_prices) }
     const variants = p.product_variants
       .filter((v) => v.activa)
       .sort((a, b) => a.orden - b.orden)

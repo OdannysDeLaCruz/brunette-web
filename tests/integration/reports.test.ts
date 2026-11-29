@@ -83,7 +83,7 @@ describe('report_summary', () => {
   it('filters by customer type; discounts are measured against the type list price', async () => {
     const a = await adminClient()
     const jumbo = await product(9000)
-    await service().from('products').update({ precio_peinadora: 15000 }).eq('id', jumbo.product.id)
+    await service().from('product_special_prices').upsert({ product_id: jumbo.product.id, precio_peinadora: 15000 })
     await localSale('2026-02-14T15:00:00Z', jumbo.variant.id, 1, 18900)
     await localSale('2026-02-14T16:00:00Z', jumbo.variant.id, 1, 14000, 'peinadora')
     expect(await summary(a, '2026-02-14', '2026-02-14', 'todo', 'peinadora')).toMatchObject({ ventas: 14000, n_ventas: 1, descuentos: 1000 })

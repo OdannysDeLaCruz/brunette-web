@@ -197,6 +197,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"product_special_prices": {
+                  Row: {
+                    "precio_mayorista": number | null,"precio_peinadora": number | null,"product_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "precio_mayorista"?: number | null,"precio_peinadora"?: number | null,"product_id": string
+                  }
+                  Update: {
+                    "precio_mayorista"?: number | null,"precio_peinadora"?: number | null,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_special_prices_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"product_variants": {
                   Row: {
                     "activa": boolean,"codigo_color": string | null,"created_at": string,"dias_entrega": number | null,"familia_color": string | null,"id": string,"muestra_hex": string | null,"muestra_img": string | null,"nombre_color": string | null,"oculta": boolean,"orden": number,"precio": number | null,"product_id": string,"stock": number
@@ -219,14 +239,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"minimo": number,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"precio_mayorista": number | null,"precio_peinadora": number | null,"salto": number,"slug": string,"unidad": string,"updated_at": string
+                    "activo": boolean,"category_id": string | null,"created_at": string,"descripcion": string,"descuento_desde": string | null,"descuento_hasta": string | null,"descuento_pct": number | null,"destacado": boolean,"id": string,"minimo": number,"nombre": string,"nuevo": boolean,"peso_g": number | null,"precio": number,"salto": number,"slug": string,"unidad": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"precio_mayorista"?: number | null,"precio_peinadora"?: number | null,"salto"?: number,"slug": string,"unidad"?: string,"updated_at"?: string
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre": string,"nuevo"?: boolean,"peso_g"?: number | null,"precio": number,"salto"?: number,"slug": string,"unidad"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"precio_mayorista"?: number | null,"precio_peinadora"?: number | null,"salto"?: number,"slug"?: string,"unidad"?: string,"updated_at"?: string
+                    "activo"?: boolean,"category_id"?: string | null,"created_at"?: string,"descripcion"?: string,"descuento_desde"?: string | null,"descuento_hasta"?: string | null,"descuento_pct"?: number | null,"destacado"?: boolean,"id"?: string,"minimo"?: number,"nombre"?: string,"nuevo"?: boolean,"peso_g"?: number | null,"precio"?: number,"salto"?: number,"slug"?: string,"unidad"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -562,8 +582,6 @@ isOneToOne: true
 "nuevo": boolean,
 "peso_g": number | null,
 "precio": number,
-"precio_mayorista": number | null,
-"precio_peinadora": number | null,
 "salto": number,
 "slug": string,
 "unidad": string,

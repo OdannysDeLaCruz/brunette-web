@@ -1,3 +1,4 @@
+import { specialPricesOf } from '@/lib/domain/customer-price'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ImageUploader } from '@/components/admin/ImageUploader'
@@ -13,7 +14,7 @@ export default async function EditarProducto({ params }: PageProps<'/admin/produ
   const [{ data: p }, { data: cats }, { data: fams }] = await Promise.all([
     supabase
       .from('products')
-      .select('*, product_variants(*), product_images(id, url, variant_id, orden)')
+      .select('*, product_variants(*), product_images(id, url, variant_id, orden), product_special_prices(precio_peinadora, precio_mayorista)')
       .eq('id', id)
       .maybeSingle(),
     supabase.from('categories').select('id, nombre').order('orden'),
@@ -42,8 +43,7 @@ export default async function EditarProducto({ params }: PageProps<'/admin/produ
     unidad: p.unidad as 'unidad' | 'gramo',
     minimo: p.minimo,
     salto: p.salto,
-    precio_peinadora: p.precio_peinadora,
-    precio_mayorista: p.precio_mayorista,
+    ...specialPricesOf(p.product_special_prices),
     hasColors,
     stock: hidden?.stock ?? 0,
     stock_original: hidden?.stock,

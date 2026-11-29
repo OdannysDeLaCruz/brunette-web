@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { slugify, uniqueSlug } from '@/lib/admin/slug'
+import { specialPricesOf, type SpecialPricesRow } from '@/lib/domain/customer-price'
 import type { ExistingCatalog, ImportPlan } from './plan-import'
 
 type Client = SupabaseClient
@@ -7,7 +8,7 @@ type Client = SupabaseClient
 export async function loadCatalog(c: Client): Promise<ExistingCatalog> {
   const [cats, prods, vars, imgs, costs] = await Promise.all([
     c.from('categories').select('id, nombre'),
-    c.from('products').select('id, nombre, descripcion, peso_g, precio, descuento_pct, activo, nuevo, destacado, unidad, minimo, salto, precio_peinadora, precio_mayorista, categories(nombre)').order('nombre').limit(10000),
+    c.from('products').select('id, nombre, descripcion, peso_g, precio, descuento_pct, activo, nuevo, destacado, unidad, minimo, salto, product_special_prices(precio_peinadora, precio_mayorista), categories(nombre)').order('nombre').limit(10000),
     c.from('product_variants').select('id, product_id, nombre_color, codigo_color, muestra_hex, familia_color, precio, stock, dias_entrega, oculta, orden').eq('activa', true).order('orden').limit(50000),
     c.from('product_images').select('product_id, variant_id, url').order('orden').limit(50000),
     c.from('variant_costs').select('variant_id, costo_promedio').limit(50000),
@@ -15,7 +16,12 @@ export async function loadCatalog(c: Client): Promise<ExistingCatalog> {
   const costOf = new Map((costs.data ?? []).map((x) => [x.variant_id, Number(x.costo_promedio)]))
   return {
     categories: cats.data ?? [],
-    products: (prods.data ?? []).map(({ categories, ...p }) => ({ ...p, unidad: p.unidad as 'unidad' | 'gramo', categoryName: (categories as unknown as { nombre: string } | null)?.nombre ?? null })),
+    products: (prods.data ?? []).map(({ categories, product_special_prices, ...p }) => ({
+      ...p,
+      ...specialPricesOf(product_special_prices as unknown as SpecialPricesRow),
+      unidad: p.unidad as 'unidad' | 'gramo',
+      categoryName: (categories as unknown as { nombre: string } | null)?.nombre ?? null,
+    })),
     variants: (vars.data ?? []).map(({ orden: _o, ...v }) => ({ ...v, costo: costOf.get(v.id) ?? null })),
     images: imgs.data ?? [],
   }
@@ -62,7 +68,7 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
     const slug = await uniqueSlug(slugify(p.nombre), async (s) => ((await c.from('products').select('id', { count: 'exact', head: true }).eq('slug', s)).count ?? 0) > 0)
     const { data, error } = await c
       .from('products')
-      .insert({ nombre: p.nombre, slug, category_id: categoryOf(p.category), descripcion: p.descripcion, peso_g: p.peso_g, precio: p.precio, descuento_pct: p.descuento_pct, activo: p.activo, nuevo: p.nuevo, destacado: p.destacado, unidad: p.unidad, minimo: p.minimo, salto: p.salto, precio_peinadora: p.precio_peinadora, precio_mayorista: p.precio_mayorista })
+      .insert({ nombre: p.nombre, slug, category_id: categoryOf(p.category), descripcion: p.descripcion, peso_g: p.peso_g, precio: p.precio, descuento_pct: p.descuento_pct, activo: p.activo, nuevo: p.nuevo, destacado: p.destacado, unidad: p.unidad, minimo: p.minimo, salto: p.salto })
       .select('id')
       .single()
     if (error || !data) {
@@ -70,6 +76,8 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
       continue
     }
     productIdByKey.set(p.key, data.id)
+    if (p.precio_peinadora != null || p.precio_mayorista != null)
+      await c.from('product_special_prices').insert({ product_id: data.id, precio_peinadora: p.precio_peinadora, precio_mayorista: p.precio_mayorista })
   }
 
   // variantes nuevas
@@ -94,10 +102,16 @@ export async function applyImport(c: Client, plan: ImportPlan): Promise<ApplyRes
 
   // actualizaciones
   for (const u of plan.productUpdates) {
-    const { category, ...rest } = u.changes
+    const { category, precio_peinadora, precio_mayorista, ...rest } = u.changes
     const patch: Record<string, unknown> = { ...rest }
     if (category !== undefined) patch.category_id = categoryOf(category)
-    await c.from('products').update(patch).eq('id', u.id)
+    if (Object.keys(patch).length) await c.from('products').update(patch).eq('id', u.id)
+    if (precio_peinadora !== undefined || precio_mayorista !== undefined) {
+      const special: Record<string, unknown> = { product_id: u.id }
+      if (precio_peinadora !== undefined) special.precio_peinadora = precio_peinadora
+      if (precio_mayorista !== undefined) special.precio_mayorista = precio_mayorista
+      await c.from('product_special_prices').upsert(special, { onConflict: 'product_id' })
+    }
   }
   const { data: current } = plan.variantUpdates.length
     ? await c.from('product_variants').select('id, stock').in('id', plan.variantUpdates.map((u) => u.id))

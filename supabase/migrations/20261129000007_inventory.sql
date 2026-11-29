@@ -1,8 +1,11 @@
 -- Inventario: costo promedio por variante, movimientos (kardex), compras y precios especiales.
 
-alter table public.products
-  add column precio_peinadora int check (precio_peinadora is null or precio_peinadora >= 0),
-  add column precio_mayorista int check (precio_mayorista is null or precio_mayorista >= 0);
+-- Precios del local para peinadoras y mayoristas: en tabla aparte para que el público no los vea (solo admin y vendedoras).
+create table public.product_special_prices (
+  product_id uuid primary key references public.products(id) on delete cascade,
+  precio_peinadora int check (precio_peinadora is null or precio_peinadora >= 0),
+  precio_mayorista int check (precio_mayorista is null or precio_mayorista >= 0)
+);
 
 alter table public.store_settings
   add column tope_descuento_vendedor int not null default 20 check (tope_descuento_vendedor between 0 and 90);
@@ -89,6 +92,10 @@ end $$;
 create trigger product_variants_stock_movement
 after insert or update of stock on public.product_variants
 for each row execute function public.variant_stock_movement();
+
+alter table public.product_special_prices enable row level security;
+create policy special_prices_staff_read on public.product_special_prices for select to authenticated using (public.is_staff());
+create policy special_prices_admin on public.product_special_prices for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 alter table public.variant_costs enable row level security;
 alter table public.purchases enable row level security;

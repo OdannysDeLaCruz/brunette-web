@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { listPrice, type CustomerType } from '@/lib/domain/customer-price'
+import { listPrice, specialPricesOf, type CustomerType, type SpecialPricesRow } from '@/lib/domain/customer-price'
 import { variantLabel, type EntryCatalog } from '@/lib/csv/entries'
 
 export type InventoryFilter = { categoria?: string; poco?: boolean; sinCosto?: boolean; q?: string }
@@ -38,8 +38,7 @@ type VariantJoin = {
     descuento_pct: number | null
     descuento_desde: string | null
     descuento_hasta: string | null
-    precio_peinadora: number | null
-    precio_mayorista: number | null
+    product_special_prices: SpecialPricesRow
     category_id: string | null
   }
   variant_costs: { costo_promedio: number | string } | null
@@ -49,7 +48,7 @@ export async function fetchInventory(client: SupabaseClient, filter: InventoryFi
   const { data, error } = await client
     .from('product_variants')
     .select(
-      'id, nombre_color, codigo_color, precio, stock, orden, products!inner(id, nombre, unidad, precio, descuento_pct, descuento_desde, descuento_hasta, precio_peinadora, precio_mayorista, category_id), variant_costs(costo_promedio)',
+      'id, nombre_color, codigo_color, precio, stock, orden, products!inner(id, nombre, unidad, precio, descuento_pct, descuento_desde, descuento_hasta, product_special_prices(precio_peinadora, precio_mayorista), category_id), variant_costs(costo_promedio)',
     )
     .eq('activa', true)
     .limit(20000)
@@ -59,7 +58,7 @@ export async function fetchInventory(client: SupabaseClient, filter: InventoryFi
     .filter((v) => !filter.categoria || v.products.category_id === filter.categoria)
     .filter((v) => !q || v.products.nombre.toLowerCase().includes(q))
     .map((v): InventoryRow => {
-      const p = v.products
+      const p = { ...v.products, ...specialPricesOf(v.products.product_special_prices) }
       const costo = v.variant_costs ? Number(v.variant_costs.costo_promedio) : null
       const precios = {
         publico: listPrice('publico', p, v, now),

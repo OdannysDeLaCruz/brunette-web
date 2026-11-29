@@ -43,10 +43,32 @@ describe('inventory schema', () => {
     expect((data ?? []).every((r) => Number(r.costo_promedio) > 0)).toBe(true)
   })
 
-  it('seller discount cap defaults to 20 and special prices are public', async () => {
+  it('seller discount cap defaults to 20', async () => {
     const { data } = await anon().from('store_settings').select('tope_descuento_vendedor').single()
     expect(data?.tope_descuento_vendedor).toBe(20)
-    const { data: p } = await anon().from('products').select('precio_peinadora, precio_mayorista').eq('slug', 'cabello-jumbo-premium').single()
-    expect(p).toEqual({ precio_peinadora: 15000, precio_mayorista: 13500 })
+  })
+
+  it('special prices are private: the public cannot read them, staff can', async () => {
+    const { data: prod } = await service().from('products').select('id').eq('slug', 'cabello-jumbo-premium').single()
+    // ni como columna del producto…
+    const { data: row } = await anon().from('products').select('*').eq('id', prod!.id).single()
+    expect(Object.keys(row!)).not.toContain('precio_peinadora')
+    expect(Object.keys(row!)).not.toContain('precio_mayorista')
+    // …ni en su tabla
+    expect((await anon().from('product_special_prices').select('*')).data ?? []).toEqual([])
+    const seller = await sellerClient()
+    const { data: sp } = await seller.from('product_special_prices').select('precio_peinadora, precio_mayorista').eq('product_id', prod!.id).single()
+    expect(sp).toEqual({ precio_peinadora: 15000, precio_mayorista: 13500 })
+    // la búsqueda pública tampoco los devuelve
+    const { data: found } = await anon().rpc('search_products', { q: 'jumbo' })
+    expect(JSON.stringify(found)).not.toMatch(/precio_peinadora|precio_mayorista|13500/)
+  })
+
+  it('a seller cannot change special prices', async () => {
+    const { data: prod } = await service().from('products').select('id').eq('slug', 'cabello-jumbo-premium').single()
+    const seller = await sellerClient()
+    await seller.from('product_special_prices').update({ precio_peinadora: 1 }).eq('product_id', prod!.id)
+    const { data } = await service().from('product_special_prices').select('precio_peinadora').eq('product_id', prod!.id).single()
+    expect(data!.precio_peinadora).toBe(15000)
   })
 })
