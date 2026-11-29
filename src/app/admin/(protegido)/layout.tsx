@@ -10,6 +10,7 @@ const nav = [
   ['/admin', 'Panel'],
   ['/admin/pedidos', 'Pedidos'],
   ['/admin/productos', 'Productos'],
+  ['/admin/inventario', 'Inventario'],
   ['/admin/categorias', 'Categorías'],
   ['/admin/importar', 'Importar CSV'],
   ['/admin/banners', 'Banners'],
